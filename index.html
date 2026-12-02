@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis de Cables — Universidad Tecnológica Indoamérica</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            utiPurple: '#3A1563',
+            utiPurpleDark: '#260C44',
+            utiPurpleLight: '#4E1F82',
+            utiOrange: '#F37021',
+            utiOrangeLight: '#FF8A42',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp mathematical equations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f6f5fa;
+      color: #181028;
+    }
+    .katex-display {
+      margin: 0.6rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.3rem 0.4rem;
+      background: rgba(58, 21, 99, 0.03);
+      border-radius: 0.5rem;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ede9f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c4b5fd;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3A1563;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP INSTITUTIONAL HEADER (UNIVERSIDAD TECNOLÓGICA INDOAMÉRICA) -->
+  <header class="bg-utiPurple text-white border-b-4 border-utiOrange shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- Exact Official Institutional Shield Logo (SVG) -->
+        <div class="w-12 h-12 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 100 112" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Universidad Tecnológica Indoamérica">
+            <!-- Left Purple Vertical & Curved Base Shield -->
+            <path d="M 16 6 L 56 6 C 48 13, 45 22, 45 35 L 45 106 C 21 102, 4 82, 4 56 L 4 18 C 4 11, 9 6, 16 6 Z" fill="#3A1563" />
+            <!-- Top-Right Orange Leaf/Flame Segment -->
+            <path d="M 65 6 L 96 6 L 96 31 L 67 31 C 59 31, 55 34, 52 40 L 52 24 C 52 13, 57 6, 65 6 Z" fill="#F37021" />
+            <!-- Bottom-Right Purple Curved Wing -->
+            <path d="M 69 38 L 96 38 L 96 56 C 96 82, 78 102, 52 106 L 52 57 C 52 44, 58 38, 69 38 Z" fill="#3A1563" />
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-utiOrange">Universidad Tecnológica Indoamérica</span>
+            <span class="hidden sm:inline text-purple-300">•</span>
+            <span class="text-xs text-purple-200 font-medium">Facultad de Ingenierías — Estática Estructural</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">
+            Análisis de Cables
+          </h1>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Unit System Selector -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <nav class="flex bg-utiPurpleDark/90 p-1 rounded-xl border border-white/15">
+          <button id="tabBtnCalc" onclick="switchMainTab('calculator')"
+            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-utiOrange text-white shadow">
+            Calculadora
+          </button>
+          <button id="tabBtnFormulas" onclick="switchMainTab('formulas')"
+            class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-purple-200 hover:text-white">
+            Formulario
+          </button>
+        </nav>
+
+        <!-- Unit System Selector -->
+        <div class="flex items-center bg-utiPurpleDark border border-white/15 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-purple-200 mr-2 font-medium">Unidades:</span>
+          <select id="unitSystemSelect" onchange="changeUnitSystem(this.value)"
+            class="bg-transparent text-utiOrange font-extrabold focus:outline-none cursor-pointer">
+            <option value="SI" class="bg-utiPurpleDark text-white">SI (m, kN, kN/m)</option>
+            <option value="FPS" class="bg-utiPurpleDark text-white">Inglés (ft, kip, kip/ft)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NON-BLOCKING NOTIFICATION BANNER -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-utiPurpleDark text-white border-l-4 border-utiOrange px-4 py-3 rounded-xl shadow-2xl text-sm flex items-center gap-3">
+    <span class="w-6 h-6 rounded-full bg-utiOrange/20 text-utiOrange flex items-center justify-center font-bold shrink-0">!</span>
+    <span id="toastMsg">Mensaje del sistema</span>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CALCULADORA DE ANÁLISIS DE CABLES                             -->
+    <!-- ===================================================================== -->
+    <div id="viewCalculator" class="space-y-6">
+
+      <!-- STEP 1: STRUCTURAL MODEL SELECTION -->
+      <section class="bg-white rounded-2xl border border-purple-100 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-utiPurple text-white">
+              PASO 1 DE 3
+            </span>
+            <h2 class="text-base sm:text-lg font-extrabold text-utiPurple mt-1">
+              Tipo de Carga del Cable
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500">Seleccione la configuración estructural que actúa sobre el cable flexible e inextensible.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Option 1: Cargas Concentradas Puntuales -->
+          <button id="modelCard_concentrated" onclick="selectCableModel('concentrated')"
+            class="text-left p-4 rounded-xl border-2 border-utiPurple bg-purple-50/60 transition-all hover:shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-utiOrange">Modelo 1</span>
+                <span class="w-3 h-3 rounded-full bg-utiPurple" id="dot_concentrated"></span>
+              </div>
+              <h3 class="font-extrabold text-utiPurple text-sm sm:text-base mt-1">Cargas Concentradas Puntuales</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Cable sometido a fuerzas verticales puntuales en nodos definidos. Tramos rectos con componente horizontal constante.
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-purple-200/70 text-[11px] font-semibold text-utiPurple">
+              Geometría: Tramos rectos articulados
+            </div>
+          </button>
+
+          <!-- Option 2: Carga Distribuida Uniforme (Parábola) -->
+          <button id="modelCard_parabola" onclick="selectCableModel('parabola')"
+            class="text-left p-4 rounded-xl border-2 border-slate-200 bg-white transition-all hover:border-utiPurple/50 hover:shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-utiOrange">Modelo 2</span>
+                <span class="w-3 h-3 rounded-full bg-slate-300" id="dot_parabola"></span>
+              </div>
+              <h3 class="font-extrabold text-utiPurple text-sm sm:text-base mt-1">Carga Distribuida Uniforme (Parábola)</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Carga uniforme proyectada horizontalmente (como en puentes colgantes). El perfil adopta una curva parabólica exacta.
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 text-[11px] font-semibold text-slate-500">
+              Geometría: Curva parabólica continua
+            </div>
+          </button>
+
+          <!-- Option 3: Cable bajo su Propio Peso (Catenaria) -->
+          <button id="modelCard_catenary" onclick="selectCableModel('catenary')"
+            class="text-left p-4 rounded-xl border-2 border-slate-200 bg-white transition-all hover:border-utiPurple/50 hover:shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-utiOrange">Modelo 3</span>
+                <span class="w-3 h-3 rounded-full bg-slate-300" id="dot_catenary"></span>
+              </div>
+              <h3 class="font-extrabold text-utiPurple text-sm sm:text-base mt-1">Cable bajo su Propio Peso (Catenaria)</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Carga distribuida a lo largo de la longitud real del arco del cable (líneas eléctricas y cables suspendidos libres).
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 text-[11px] font-semibold text-slate-500">
+              Geometría: Curva catenaria hiperbólica
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: KNOWN DATA / TARGET SELECTION & DUAL 2D/3D VIEWPORTS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (5 cols): KNOWN PARAMETERS & TARGET SELECTOR -->
+        <div class="lg:col-span-5 space-y-5">
+          <section class="bg-white rounded-2xl border border-purple-100 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-utiOrange/15 text-utiOrange">
+                  PASO 2 DE 3
+                </span>
+                <h2 class="text-base sm:text-lg font-extrabold text-utiPurple mt-1">
+                  Datos Conocidos e Incógnita
+                </h2>
+              </div>
+              <button onclick="loadPresetExample()"
+                class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-purple-50 hover:bg-utiPurple hover:text-white text-utiPurple border border-purple-200 transition">
+                Ejemplo
+              </button>
+            </div>
+
+            <!-- Interactive Known vs Unknown Selector -->
+            <div class="mb-4 p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3">
+              <div>
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-utiPurple mb-1.5">
+                  1. Parámetros que ya tengo (Datos base):
+                </span>
+                <div id="knownBadgesContainer" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              </div>
+
+              <div class="pt-2 border-t border-purple-200/70">
+                <label for="calcObjectiveSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-utiOrange mb-1.5">
+                  2. ¿Qué parámetro quiero calcular? (Incógnita principal):
+                </label>
+                <select id="calcObjectiveSelect" onchange="onObjectiveChange()"
+                  class="w-full rounded-xl border border-purple-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-utiPurple focus:border-utiOrange focus:ring-2 focus:ring-utiOrange/20 outline-none">
+                </select>
+                <p id="objectiveHelpText" class="text-xs text-slate-600 mt-1.5 leading-snug"></p>
+              </div>
+            </div>
+
+            <!-- Dynamic Form Fields Container -->
+            <div id="dynamicInputContainer" class="space-y-3.5"></div>
+
+            <!-- Specific Evaluation Point x_eval -->
+            <div class="mt-4 pt-3.5 border-t border-slate-200">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-700">
+                  Evaluar punto específico a distancia <span class="font-mono text-utiPurple">x</span> desde apoyo A
+                </label>
+                <span id="evalUnitBadge" class="text-[11px] font-mono font-bold text-utiOrange">m</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="number" id="inputXEval" step="any" value="4.5" oninput="solveCableSystem()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-mono focus:border-utiPurple outline-none" />
+                <button onclick="solveCableSystem()"
+                  class="px-4 py-1.5 rounded-xl bg-utiPurple hover:bg-utiPurpleLight text-white text-xs font-bold transition shrink-0">
+                  Evaluar
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Solve Button -->
+            <div class="mt-5">
+              <button onclick="solveCableSystem()"
+                class="w-full py-3 px-4 rounded-xl bg-utiPurple hover:bg-utiPurpleLight text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2 border-b-4 border-utiOrange">
+                <svg class="w-4 h-4 text-utiOrange" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                Calcular y Actualizar Gráficos 2D / 3D
+              </button>
+            </div>
+          </section>
+
+          <!-- KEY DESIGN RESULTS SUMMARY -->
+          <section class="bg-white rounded-2xl border border-purple-100 shadow-sm p-5">
+            <h3 class="text-sm font-extrabold text-utiPurple uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-utiOrange"></span>
+              Resultados Principales
+            </h3>
+            <div id="quickSummaryGrid" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN (7 cols): DUAL 3D & 2D INTERACTIVE VIEWPORTS -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- 3D STRUCTURAL SCENE WITH INDOAMÉRICA 3D EMBLEM -->
+          <section class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-utiPurpleDark text-white flex flex-wrap items-center justify-between gap-2 border-b border-utiOrange/40">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-utiOrange text-white font-extrabold text-[11px]">3D</span>
+                <h3 class="text-sm font-bold">Modelo Estructural 3D — Cable Trenzado y Emblema UTI</h3>
+              </div>
+
+              <!-- 3D Controls -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-lg border border-white/15">
+                  <span class="text-purple-200 text-[11px]">Fondo:</span>
+                  <select id="bg3dSelector" onchange="update3DBackground(this.value)"
+                    class="bg-transparent text-utiOrange font-bold focus:outline-none cursor-pointer text-[11px]">
+                    <option value="#150826" class="bg-utiPurpleDark">Morado Nocturno</option>
+                    <option value="#0f172a" class="bg-utiPurpleDark">Pizarra Oscura</option>
+                    <option value="#18181b" class="bg-utiPurpleDark">Carbón Profundo</option>
+                    <option value="#1e1b4b" class="bg-utiPurpleDark">Índigo Técnico</option>
+                  </select>
+                </label>
+
+                <button onclick="toggle3DVectors()" id="btnToggle3DVectors"
+                  class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-purple-100 text-[11px] font-semibold transition">
+                  Vectores: ON
+                </button>
+
+                <button onclick="reset3DCamera()"
+                  class="px-2.5 py-1 rounded-lg bg-utiOrange hover:bg-utiOrangeLight text-white text-[11px] font-bold transition">
+                  Centrar 3D
+                </button>
+              </div>
+            </div>
+
+            <!-- Three.js Canvas Container -->
+            <div class="relative w-full h-[350px] sm:h-[400px]" id="threeContainer">
+              <div class="absolute bottom-3 left-3 z-10 pointer-events-none bg-utiPurpleDark/85 backdrop-blur-sm text-purple-100 text-[11px] px-3 py-1.5 rounded-lg border border-white/15">
+                Rotar 360°: Clic izquierdo • Zoom: Rueda • Mover: Clic derecho
+              </div>
+            </div>
+          </section>
+
+          <!-- 2D ANALYTICAL GEOMETRY & AXIAL TENSION DIAGRAM -->
+          <section class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-purple-50/70 border-b border-purple-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-utiPurple text-white font-extrabold text-[11px]">2D</span>
+                <h3 class="text-sm font-extrabold text-utiPurple">Esquema de Cargas y Diagrama de Tensión Axial</h3>
+              </div>
+
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-slate-600 text-[11px] font-medium">Origen (0,0):</span>
+                <select id="origin2DSelect" onchange="draw2DCanvas()"
+                  class="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-xs font-bold text-utiPurple focus:outline-none">
+                  <option value="A">En Apoyo Izquierdo A</option>
+                  <option value="O">En Punto Más Bajo O</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="p-3 bg-white relative">
+              <div class="w-full h-[340px] sm:h-[370px] relative" id="canvas2DWrapper">
+                <canvas id="cable2DCanvas" class="w-full h-full rounded-xl border border-purple-100 bg-slate-50/40 cursor-crosshair"></canvas>
+                <!-- Interactive Hover Tooltip -->
+                <div id="hover2DTooltip"
+                  class="hidden pointer-events-none absolute top-3 right-3 bg-utiPurpleDark/95 text-white text-xs font-mono p-3 rounded-xl shadow-lg border border-utiOrange space-y-1">
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- STEP 3: EXHAUSTIVE STEP-BY-STEP DERIVATION & RESULTS TABLE -->
+      <section class="bg-white rounded-2xl border border-purple-100 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-purple-100">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-utiPurple text-white">
+              PASO 3 DE 3
+            </span>
+            <h2 class="text-lg sm:text-xl font-black text-utiPurple mt-1">
+              Desglose Completo del Procedimiento Paso a Paso
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Desarrollo con ecuaciones simbólicas, reemplazo numérico de tus datos y resultados verificados.</p>
+          </div>
+          <button onclick="copyCalculationReport()"
+            class="self-start sm:self-auto px-4 py-2 rounded-xl bg-purple-50 hover:bg-utiPurple hover:text-white text-utiPurple text-xs font-bold border border-purple-200 transition">
+            Copiar Memoria de Cálculo
+          </button>
+        </div>
+
+        <!-- Step-by-Step Math Derivation -->
+        <div id="stepByStepContainer" class="mt-5 space-y-4 text-sm text-slate-700 leading-relaxed"></div>
+
+        <!-- Detailed Table (Segments / Discretized Stations) -->
+        <div class="mt-6 pt-5 border-t border-purple-100">
+          <h3 class="text-sm font-extrabold text-utiPurple uppercase tracking-wider mb-3">
+            Tabla Detallada de Coordenadas, Ángulos y Tensiones
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-purple-100">
+            <table class="min-w-full divide-y divide-purple-100 text-xs">
+              <thead id="resultsTableHead" class="bg-utiPurple text-white"></thead>
+              <tbody id="resultsTableBody" class="divide-y divide-slate-100 bg-white font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: FORMULARIO DE ANÁLISIS DE CABLES                              -->
+    <!-- ===================================================================== -->
+    <div id="viewFormulas" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-purple-100 shadow-sm p-6">
+        <div class="border-b border-purple-100 pb-4 mb-6">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-utiOrange">Compendio de Ecuaciones</span>
+          <h2 class="text-xl sm:text-2xl font-black text-utiPurple mt-1">
+            Formulario de Análisis Estático de Cables
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Principios fundamentales: Un cable ideal es perfectamente flexible (no resiste momentos flectores) e inextensible, por lo que su fuerza interna en cualquier sección es una <strong>tensión axial pura</strong> tangente a su trayectoria.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- CARD 1: CARGAS CONCENTRADAS PUNTUALES -->
+          <div class="rounded-2xl border border-purple-100 bg-purple-50/40 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-utiPurple text-white text-xs font-bold">Caso 1</span>
+                <span class="text-xs font-bold text-utiOrange">Tramos Rectos</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-utiPurple mb-3">Cargas Concentradas Puntuales</h3>
+
+              <div class="space-y-3 text-xs text-slate-700">
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">1. Componente Horizontal Constante:</p>
+                  $$T_1 \cos\theta_1 = T_2 \cos\theta_2 = \dots = T_n \cos\theta_n = F_H = \text{cte}$$
+                  <p class="text-slate-500 mt-1">Al no existir cargas horizontales intermedias, la proyección horizontal de la tensión es idéntica en cada tramo.</p>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">2. Equilibrio Vertical en cada Nodo:</p>
+                  $$T_{i+1}\sin\theta_{i+1} - T_i\sin\theta_i = P_i$$
+                  $$F_H (\tan\theta_{i+1} - \tan\theta_i) = P_i$$
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">3. Tensión por Tramo y Longitud Total:</p>
+                  $$\tan\theta_i = \frac{\Delta y_i}{\Delta x_i}, \qquad T_i = \frac{F_H}{\cos\theta_i} = \sqrt{F_H^2 + V_{y,i}^2}$$
+                  $$S = \sum_{i=1}^{m} \sqrt{\Delta x_i^2 + \Delta y_i^2}$$
+                </div>
+              </div>
+            </div>
+
+            <button onclick="loadFormulaExample('concentrated')"
+              class="mt-5 w-full py-2.5 px-4 rounded-xl bg-utiPurple hover:bg-utiPurpleLight text-white text-xs font-bold transition border-b-2 border-utiOrange">
+              Probar Ejemplo en la Calculadora →
+            </button>
+          </div>
+
+          <!-- CARD 2: CARGA DISTRIBUIDA UNIFORME (PARÁBOLA) -->
+          <div class="rounded-2xl border border-purple-100 bg-purple-50/40 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-utiPurple text-white text-xs font-bold">Caso 2</span>
+                <span class="text-xs font-bold text-utiOrange">Curva Parabólica</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-utiPurple mb-3">Carga Distribuida Uniforme</h3>
+
+              <div class="space-y-3 text-xs text-slate-700">
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">1. Perfil Geométrico desde el Vértice O:</p>
+                  $$\frac{d^2y}{dx^2} = \frac{w_0}{F_H} \implies y(x) = \frac{w_0}{2F_H}x^2$$
+                  <p class="text-slate-500 mt-1">Con origen en el punto más bajo de tangente horizontal.</p>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">2. Tensión Axial y Apoyos al Mismo Nivel:</p>
+                  $$T(x) = \sqrt{F_H^2 + (w_0 x)^2}, \qquad F_H = \frac{w_0 L^2}{8h}$$
+                  $$T_{\max} = \frac{w_0 L}{2}\sqrt{1 + \left(\frac{L}{4h}\right)^2}$$
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">3. Apoyos a Distinto Nivel y Longitud S:</p>
+                  $$x_A = \frac{L}{1 + \sqrt{y_B/y_A}}, \quad x_B = L - x_A, \quad F_H = \frac{w_0 x_A^2}{2 y_A}$$
+                  $$S = \int_{-x_A}^{x_B} \sqrt{1 + \left(\frac{w_0 x}{F_H}\right)^2}\,dx$$
+                </div>
+              </div>
+            </div>
+
+            <button onclick="loadFormulaExample('parabola')"
+              class="mt-5 w-full py-2.5 px-4 rounded-xl bg-utiPurple hover:bg-utiPurpleLight text-white text-xs font-bold transition border-b-2 border-utiOrange">
+              Probar Ejemplo en la Calculadora →
+            </button>
+          </div>
+
+          <!-- CARD 3: CABLE BAJO SU PROPIO PESO (CATENARIA) -->
+          <div class="rounded-2xl border border-purple-100 bg-purple-50/40 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-utiPurple text-white text-xs font-bold">Caso 3</span>
+                <span class="text-xs font-bold text-utiOrange">Curva Catenaria</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-utiPurple mb-3">Cable bajo su Propio Peso</h3>
+
+              <div class="space-y-3 text-xs text-slate-700">
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">1. Ecuación Diferencial del Peso Propio:</p>
+                  $$\frac{d^2y}{dx^2} = \frac{w_0}{F_H}\sqrt{1 + \left(\frac{dy}{dx}\right)^2}$$
+                  <p class="text-slate-500 mt-1">Donde $w_0$ es el peso por unidad de longitud real de arco $s$.</p>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">2. Longitud de Arco y Perfil Hiperbólico:</p>
+                  $$s(x) = \frac{F_H}{w_0}\sinh\left(\frac{w_0}{F_H}x\right)$$
+                  $$y(x) = \frac{F_H}{w_0}\left[\cosh\left(\frac{w_0}{F_H}x\right) - 1\right]$$
+                </div>
+
+                <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+                  <p class="font-bold text-utiPurple mb-1">3. Tensión en Función de la Elevación:</p>
+                  $$T(x) = F_H \cosh\left(\frac{w_0}{F_H}x\right) = F_H + w_0 y$$
+                  $$T_{\max} = F_H + w_0 y_{\max}, \qquad T_{\min} = F_H$$
+                </div>
+              </div>
+            </div>
+
+            <button onclick="loadFormulaExample('catenary')"
+              class="mt-5 w-full py-2.5 px-4 rounded-xl bg-utiPurple hover:bg-utiPurpleLight text-white text-xs font-bold transition border-b-2 border-utiOrange">
+              Probar Ejemplo en la Calculadora →
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- INSTITUTIONAL FOOTER -->
+  <footer class="bg-utiPurpleDark text-purple-200 border-t-4 border-utiOrange mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <p>
+        © 2026 <strong class="text-white">Universidad Tecnológica Indoamérica</strong> — Facultad de Ingenierías. Desarrollado por <strong class="text-utiOrange">Michael Aucatoma</strong>.
+      </p>
+      <p class="text-purple-300">
+        Herramienta interactiva de Análisis Estático de Cables • Simulación 2D y 3D.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION JAVASCRIPT: ANALYTICAL SOLVER, 2D CAD & 3D PBR + LOGO 3D    -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & UNIT DEFINITIONS
+    // =========================================================================
+    const APP_STATE = {
+      model: 'concentrated', // 'concentrated' | 'parabola' | 'catenary'
+      unitSystem: 'SI',      // 'SI' | 'FPS'
+      objective: 'solve_tensions_from_geom',
+      show3DVectors: true,
+      bg3DColor: '#150826',
+      solution: null,
+      concentrated: {
+        L: 12,
+        yA: 0,
+        yB: 0,
+        loads: [
+          { x: 3, P: -4 },
+          { x: 6, P: -6 },
+          { x: 9, P: -5 }
+        ],
+        knownNodeIdx: 1,
+        knownSagY: -2.4,
+        knownTmax: 14.0,
+        knownFH: 10.0
+      },
+      parabola: {
+        L: 40,
+        yA: 0,
+        yB: 2.5,
+        w0: 2.5,
+        sagH: 5.0,
+        knownTmax: 115.0,
+        knownFH: 100.0
+      },
+      catenary: {
+        L: 30,
+        yA: 0,
+        yB: 0,
+        w0: 0.45,
+        sagH: 4.0,
+        knownTmax: 16.0
+      }
+    };
+
+    const UNITS = {
+      SI: { len: 'm', force: 'kN', distLoad: 'kN/m' },
+      FPS: { len: 'ft', force: 'kip', distLoad: 'kip/ft' }
+    };
+
+    const OBJECTIVES_MAP = {
+      concentrated: [
+        {
+          id: 'solve_tensions_from_geom',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Cargas P_i y posiciones x_i', 'Cota y_k en un nodo'],
+          label: 'Tensiones en cada tramo (T_i), Componente Horizontal (F_H) y Longitud Total (S)',
+          help: 'Conocida la elevación vertical y_k de un nodo respecto al apoyo A, se despeja F_H y se calculan todas las tensiones y cotas restantes.'
+        },
+        {
+          id: 'solve_geom_from_fh',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Cargas P_i y posiciones x_i', 'Componente Horizontal F_H'],
+          label: 'Elevaciones de todos los nodos (y_i), Tensiones (T_i) y Longitud Total (S)',
+          help: 'A partir de la tensión horizontal F_H conocida, se determina la deformada vertical exacta de cada nodo y la tensión de cada tramo.'
+        },
+        {
+          id: 'solve_geom_from_tmax',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Cargas P_i y posiciones x_i', 'Tensión Máxima Admisible T_max'],
+          label: 'Componente Horizontal (F_H), Flechas nodales (y_i) y Longitud Total (S)',
+          help: 'Calcula el valor de F_H y la geometría de equilibrio necesaria para que el tramo más esforzado trabaje exactamente a T_max.'
+        }
+      ],
+      parabola: [
+        {
+          id: 'solve_tensions_from_geom',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Carga distribuida w₀', 'Flecha h'],
+          label: 'Componente Horizontal (F_H), Tensiones en apoyos (T_A, T_B, T_max) y Longitud (S)',
+          help: 'Ubica el punto más bajo O, despeja F_H, calcula las reacciones en los apoyos y la longitud parabólica exacta S.'
+        },
+        {
+          id: 'solve_geom_from_tmax',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Carga distribuida w₀', 'Tensión Máxima T_max'],
+          label: 'Flecha necesaria (h), Componente Horizontal (F_H) y Longitud Total (S)',
+          help: 'Determina la flecha h del cable necesaria para no superar la tensión máxima admisible T_max.'
+        },
+        {
+          id: 'solve_geom_from_fh',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Carga distribuida w₀', 'Componente Horizontal F_H'],
+          label: 'Flecha resultante (h), Tensiones en apoyos (T_A, T_B) y Longitud Total (S)',
+          help: 'Calcula la flecha h del punto más bajo, ángulos de salida y tensiones extremas dada la componente horizontal F_H.'
+        }
+      ],
+      catenary: [
+        {
+          id: 'solve_tensions_from_geom',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Peso propio w₀', 'Flecha h'],
+          label: 'Componente Horizontal (F_H), Tensión Máxima (T_max) y Longitud de Arco (S)',
+          help: 'Resuelve la ecuación hiperbólica de la catenaria para hallar F_H, las tensiones en apoyos y la longitud real del cable S.'
+        },
+        {
+          id: 'solve_geom_from_tmax',
+          knownTags: ['Luz L', 'Cotas yA, yB', 'Peso propio w₀', 'Tensión Máxima T_max'],
+          label: 'Flecha (h), Componente Horizontal (F_H) y Longitud de Arco (S)',
+          help: 'Determina la flecha h y la tensión horizontal F_H cuando se fija la tensión máxima admisible T_max en el apoyo más alto.'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. UI NAVIGATION & DYNAMIC FORM CONTROLS
+    // =========================================================================
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMsg').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 4000);
+    }
+
+    function switchMainTab(tab) {
+      const viewCalc = document.getElementById('viewCalculator');
+      const viewForm = document.getElementById('viewFormulas');
+      const btnCalc = document.getElementById('tabBtnCalc');
+      const btnForm = document.getElementById('tabBtnFormulas');
+
+      if (tab === 'calculator') {
+        viewCalc.classList.remove('hidden');
+        viewForm.classList.add('hidden');
+        btnCalc.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-utiOrange text-white shadow';
+        btnForm.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-purple-200 hover:text-white';
+        setTimeout(() => {
+          resize2DCanvas();
+          resize3DRenderer();
+        }, 50);
+      } else {
+        viewCalc.classList.add('hidden');
+        viewForm.classList.remove('hidden');
+        btnForm.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-utiOrange text-white shadow';
+        btnCalc.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-purple-200 hover:text-white';
+        renderKaTeXInElement(viewForm);
+      }
+    }
+
+    function changeUnitSystem(newUnit) {
+      APP_STATE.unitSystem = newUnit;
+      document.getElementById('evalUnitBadge').textContent = UNITS[newUnit].len;
+      renderDynamicInputs();
+      solveCableSystem();
+      showToast(`Sistema de unidades cambiado a ${newUnit === 'SI' ? 'Internacional (SI)' : 'Inglés (FPS)'}.`);
+    }
+
+    function selectCableModel(model) {
+      APP_STATE.model = model;
+      ['concentrated', 'parabola', 'catenary'].forEach(m => {
+        const card = document.getElementById(`modelCard_${m}`);
+        const dot = document.getElementById(`dot_${m}`);
+        if (m === model) {
+          card.className = 'text-left p-4 rounded-xl border-2 border-utiPurple bg-purple-50/60 transition-all hover:shadow-md flex flex-col justify-between';
+          dot.className = 'w-3 h-3 rounded-full bg-utiPurple';
+        } else {
+          card.className = 'text-left p-4 rounded-xl border-2 border-slate-200 bg-white transition-all hover:border-utiPurple/50 hover:shadow-md flex flex-col justify-between';
+          dot.className = 'w-3 h-3 rounded-full bg-slate-300';
+        }
+      });
+
+      populateObjectivesDropdown();
+      renderDynamicInputs();
+      solveCableSystem();
+    }
+
+    function populateObjectivesDropdown() {
+      const select = document.getElementById('calcObjectiveSelect');
+      const list = OBJECTIVES_MAP[APP_STATE.model];
+      select.innerHTML = list.map(o => `<option value="${o.id}">${o.label}</option>`).join('');
+      APP_STATE.objective = list[0].id;
+      updateKnownBadgesAndHelp(list[0]);
+    }
+
+    function updateKnownBadgesAndHelp(obj) {
+      document.getElementById('objectiveHelpText').textContent = obj ? obj.help : '';
+      const badgesEl = document.getElementById('knownBadgesContainer');
+      if (badgesEl && obj && obj.knownTags) {
+        badgesEl.innerHTML = obj.knownTags.map(tag =>
+          `<span class="px-2 py-0.5 rounded-md bg-white border border-purple-200 text-utiPurple font-semibold">✓ ${tag}</span>`
+        ).join('');
+      }
+    }
+
+    function onObjectiveChange() {
+      const select = document.getElementById('calcObjectiveSelect');
+      APP_STATE.objective = select.value;
+      const obj = OBJECTIVES_MAP[APP_STATE.model].find(o => o.id === APP_STATE.objective);
+      updateKnownBadgesAndHelp(obj);
+      renderDynamicInputs();
+      solveCableSystem();
+    }
+
+    function loadPresetExample() {
+      const isSI = APP_STATE.unitSystem === 'SI';
+      if (APP_STATE.model === 'concentrated') {
+        APP_STATE.concentrated = isSI
+          ? { L: 12, yA: 0, yB: 0, loads: [{ x: 3, P: -4 }, { x: 6, P: -6 }, { x: 9, P: -5 }], knownNodeIdx: 1, knownSagY: -2.4, knownTmax: 14.0, knownFH: 10.0 }
+          : { L: 36, yA: 0, yB: 0, loads: [{ x: 9, P: -3 }, { x: 18, P: -5 }, { x: 27, P: -4 }], knownNodeIdx: 1, knownSagY: -7.2, knownTmax: 12.0, knownFH: 9.0 };
+        document.getElementById('inputXEval').value = isSI ? 4.5 : 13.5;
+      } else if (APP_STATE.model === 'parabola') {
+        APP_STATE.parabola = isSI
+          ? { L: 40, yA: 0, yB: 2.5, w0: 2.5, sagH: 5.0, knownTmax: 115.0, knownFH: 100.0 }
+          : { L: 120, yA: 0, yB: 8, w0: 0.6, sagH: 15.0, knownTmax: 85.0, knownFH: 72.0 };
+        document.getElementById('inputXEval').value = isSI ? 15 : 45;
+      } else {
+        APP_STATE.catenary = isSI
+          ? { L: 30, yA: 0, yB: 0, w0: 0.45, sagH: 4.0, knownTmax: 16.0 }
+          : { L: 100, yA: 0, yB: 0, w0: 0.12, sagH: 12.0, knownTmax: 14.0 };
+        document.getElementById('inputXEval').value = isSI ? 10 : 30;
+      }
+      renderDynamicInputs();
+      solveCableSystem();
+      showToast('Ejemplo cargado correctamente.');
+    }
+
+    function loadFormulaExample(model) {
+      switchMainTab('calculator');
+      selectCableModel(model);
+      loadPresetExample();
+    }
+
+    function renderDynamicInputs() {
+      const container = document.getElementById('dynamicInputContainer');
+      const u = UNITS[APP_STATE.unitSystem];
+      const m = APP_STATE.model;
+      const obj = APP_STATE.objective;
+
+      if (m === 'concentrated') {
+        const d = APP_STATE.concentrated;
+        let conditionHTML = '';
+        if (obj === 'solve_tensions_from_geom') {
+          const opts = d.loads.map((ld, idx) =>
+            `<option value="${idx}" ${idx === d.knownNodeIdx ? 'selected' : ''}>Nodo ${idx + 1} (x = ${ld.x} ${u.len})</option>`
+          ).join('');
+          conditionHTML = `
+            <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-orange-50/70 border border-utiOrange/40">
+              <div>
+                <label class="block text-[11px] font-bold text-utiPurple mb-1">Nodo con cota conocida</label>
+                <select id="in_knownNodeIdx" onchange="syncConcentratedInputs(); solveCableSystem();"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-utiPurple">
+                  ${opts}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-utiPurple mb-1">Cota y_k rel. a A (${u.len})</label>
+                <input type="number" step="any" id="in_knownSagY" value="${d.knownSagY}" onchange="syncConcentratedInputs(); solveCableSystem();"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+              </div>
+            </div>`;
+        } else if (obj === 'solve_geom_from_fh') {
+          conditionHTML = `
+            <div class="p-3 rounded-xl bg-orange-50/70 border border-utiOrange/40">
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Componente Horizontal Conocida F_H (${u.force})</label>
+              <input type="number" step="any" id="in_knownFH" value="${d.knownFH}" onchange="syncConcentratedInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`;
+        } else {
+          conditionHTML = `
+            <div class="p-3 rounded-xl bg-orange-50/70 border border-utiOrange/40">
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Tensión Máxima Admisible T_max (${u.force})</label>
+              <input type="number" step="any" id="in_knownTmax" value="${d.knownTmax}" onchange="syncConcentratedInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`;
+        }
+
+        const loadsRows = d.loads.map((ld, idx) => `
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-2 text-xs font-extrabold text-utiPurple">P${idx + 1}</span>
+            <div class="col-span-4">
+              <input type="number" step="any" value="${ld.x}" onchange="updatePointLoad(${idx}, 'x', this.value)"
+                class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono" placeholder="x" />
+            </div>
+            <div class="col-span-4">
+              <input type="number" step="any" value="${ld.P}" onchange="updatePointLoad(${idx}, 'P', this.value)"
+                class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono" placeholder="P" />
+            </div>
+            <div class="col-span-2 text-right">
+              ${d.loads.length > 1 ? `<button onclick="removePointLoad(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-0.5 rounded bg-rose-50" title="Eliminar carga">✕</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Luz Total L (${u.len})</label>
+              <input type="number" step="any" id="in_c_L" value="${d.L}" onchange="syncConcentratedInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Altura y_A (${u.len})</label>
+              <input type="number" step="any" id="in_c_yA" value="${d.yA}" onchange="syncConcentratedInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Altura y_B (${u.len})</label>
+              <input type="number" step="any" id="in_c_yB" value="${d.yB}" onchange="syncConcentratedInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+          </div>
+
+          ${conditionHTML}
+
+          <div class="border border-purple-100 rounded-xl p-3 bg-purple-50/30">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold text-utiPurple">Cargas Puntuales</span>
+              <button onclick="addPointLoad()" class="text-[11px] font-bold text-white bg-utiOrange hover:bg-utiOrangeLight px-2.5 py-0.5 rounded-lg transition">
+                + Agregar Carga
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-600 mb-2">
+              Convención cartesiana: <strong class="text-utiOrange">P &lt; 0</strong> apunta hacia abajo (<span class="font-mono">↓</span> gravedad); <strong class="text-sky-600">P &gt; 0</strong> apunta hacia arriba (<span class="font-mono">↑</span>).
+            </p>
+            <div class="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 uppercase mb-1">
+              <span class="col-span-2">Nodo</span>
+              <span class="col-span-4">Dist. x (${u.len})</span>
+              <span class="col-span-4">Fuerza P (${u.force})</span>
+              <span class="col-span-2"></span>
+            </div>
+            <div class="space-y-2">${loadsRows}</div>
+          </div>
+        `;
+      } else if (m === 'parabola') {
+        const d = APP_STATE.parabola;
+        let condField = '';
+        if (obj === 'solve_tensions_from_geom') {
+          condField = `
+            <div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Flecha h bajo apoyo más bajo (${u.len})</label>
+              <input type="number" step="any" id="in_p_sagH" value="${d.sagH}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`;
+        } else if (obj === 'solve_geom_from_tmax') {
+          condField = `
+            <div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Tensión Máxima T_max (${u.force})</label>
+              <input type="number" step="any" id="in_p_tmax" value="${d.knownTmax}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`;
+        } else {
+          condField = `
+            <div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Componente Horizontal F_H (${u.force})</label>
+              <input type="number" step="any" id="in_p_fh" value="${d.knownFH}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`;
+        }
+
+        container.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Luz L (${u.len})</label>
+              <input type="number" step="any" id="in_p_L" value="${d.L}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cota y_A (${u.len})</label>
+              <input type="number" step="any" id="in_p_yA" value="${d.yA}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cota y_B (${u.len})</label>
+              <input type="number" step="any" id="in_p_yB" value="${d.yB}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-orange-50/70 border border-utiOrange/40">
+            <div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Carga Distribuida w₀ (${u.distLoad})</label>
+              <input type="number" step="any" id="in_p_w0" value="${d.w0}" onchange="syncParabolaInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            ${condField}
+          </div>
+        `;
+      } else {
+        const d = APP_STATE.catenary;
+        const condField = obj === 'solve_tensions_from_geom'
+          ? `<div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Flecha h bajo apoyo más bajo (${u.len})</label>
+              <input type="number" step="any" id="in_cat_sagH" value="${d.sagH}" onchange="syncCatenaryInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`
+          : `<div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Tensión Máxima T_max (${u.force})</label>
+              <input type="number" step="any" id="in_cat_tmax" value="${d.knownTmax}" onchange="syncCatenaryInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>`;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Luz L (${u.len})</label>
+              <input type="number" step="any" id="in_cat_L" value="${d.L}" onchange="syncCatenaryInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cota y_A (${u.len})</label>
+              <input type="number" step="any" id="in_cat_yA" value="${d.yA}" onchange="syncCatenaryInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cota y_B (${u.len})</label>
+              <input type="number" step="any" id="in_cat_yB" value="${d.yB}" onchange="syncCatenaryInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-orange-50/70 border border-utiOrange/40">
+            <div>
+              <label class="block text-[11px] font-bold text-utiPurple mb-1">Peso Propio w₀ (${u.distLoad})</label>
+              <input type="number" step="any" id="in_cat_w0" value="${d.w0}" onchange="syncCatenaryInputs(); solveCableSystem();"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            ${condField}
+          </div>
+        `;
+      }
+    }
+
+    function syncConcentratedInputs() {
+      const d = APP_STATE.concentrated;
+      d.L = Math.max(0.5, parseFloat(document.getElementById('in_c_L').value) || 10);
+      d.yA = parseFloat(document.getElementById('in_c_yA').value) || 0;
+      d.yB = parseFloat(document.getElementById('in_c_yB').value) || 0;
+      if (document.getElementById('in_knownNodeIdx')) d.knownNodeIdx = parseInt(document.getElementById('in_knownNodeIdx').value, 10) || 0;
+      if (document.getElementById('in_knownSagY')) {
+        const val = parseFloat(document.getElementById('in_knownSagY').value);
+        d.knownSagY = isNaN(val) ? -1 : val;
+      }
+      if (document.getElementById('in_knownFH')) d.knownFH = Math.max(0.01, parseFloat(document.getElementById('in_knownFH').value) || 10);
+      if (document.getElementById('in_knownTmax')) d.knownTmax = Math.max(0.01, parseFloat(document.getElementById('in_knownTmax').value) || 15);
+    }
+
+    function updatePointLoad(idx, field, val) {
+      const num = parseFloat(val);
+      if (!isNaN(num)) {
+        APP_STATE.concentrated.loads[idx][field] = num;
+        APP_STATE.concentrated.loads.sort((a, b) => a.x - b.x);
+        // Auto-align sag sign with net vertical load if they oppose each other
+        const netP = APP_STATE.concentrated.loads.reduce((acc, l) => acc + l.P, 0);
+        if (netP < 0 && APP_STATE.concentrated.knownSagY > 0) {
+          APP_STATE.concentrated.knownSagY = -Math.abs(APP_STATE.concentrated.knownSagY);
+        } else if (netP > 0 && APP_STATE.concentrated.knownSagY < 0) {
+          APP_STATE.concentrated.knownSagY = Math.abs(APP_STATE.concentrated.knownSagY);
+        }
+        renderDynamicInputs();
+        solveCableSystem();
+      }
+    }
+
+    function addPointLoad() {
+      const d = APP_STATE.concentrated;
+      const lastX = d.loads.length ? d.loads[d.loads.length - 1].x : 0;
+      const newX = Math.min(d.L - 0.5, +(lastX + (d.L - lastX) * 0.5).toFixed(2));
+      d.loads.push({ x: newX > 0 ? newX : d.L * 0.5, P: -5 });
+      d.loads.sort((a, b) => a.x - b.x);
+      renderDynamicInputs();
+      solveCableSystem();
+    }
+
+    function removePointLoad(idx) {
+      APP_STATE.concentrated.loads.splice(idx, 1);
+      if (APP_STATE.concentrated.knownNodeIdx >= APP_STATE.concentrated.loads.length) {
+        APP_STATE.concentrated.knownNodeIdx = Math.max(0, APP_STATE.concentrated.loads.length - 1);
+      }
+      renderDynamicInputs();
+      solveCableSystem();
+    }
+
+    function syncParabolaInputs() {
+      const d = APP_STATE.parabola;
+      d.L = Math.max(0.5, parseFloat(document.getElementById('in_p_L').value) || 20);
+      d.yA = parseFloat(document.getElementById('in_p_yA').value) || 0;
+      d.yB = parseFloat(document.getElementById('in_p_yB').value) || 0;
+      d.w0 = Math.max(0.001, parseFloat(document.getElementById('in_p_w0').value) || 1);
+      if (document.getElementById('in_p_sagH')) d.sagH = Math.max(0.05, parseFloat(document.getElementById('in_p_sagH').value) || 3);
+      if (document.getElementById('in_p_tmax')) d.knownTmax = Math.max(0.05, parseFloat(document.getElementById('in_p_tmax').value) || 50);
+      if (document.getElementById('in_p_fh')) d.knownFH = Math.max(0.05, parseFloat(document.getElementById('in_p_fh').value) || 40);
+    }
+
+    function syncCatenaryInputs() {
+      const d = APP_STATE.catenary;
+      d.L = Math.max(0.5, parseFloat(document.getElementById('in_cat_L').value) || 20);
+      d.yA = parseFloat(document.getElementById('in_cat_yA').value) || 0;
+      d.yB = parseFloat(document.getElementById('in_cat_yB').value) || 0;
+      d.w0 = Math.max(0.0001, parseFloat(document.getElementById('in_cat_w0').value) || 0.2);
+      if (document.getElementById('in_cat_sagH')) d.sagH = Math.max(0.05, parseFloat(document.getElementById('in_cat_sagH').value) || 3);
+      if (document.getElementById('in_cat_tmax')) d.knownTmax = Math.max(0.05, parseFloat(document.getElementById('in_cat_tmax').value) || 15);
+    }
+
+    // =========================================================================
+    // 3. ANALYTICAL & NUMERICAL ENGINEERING SOLVER
+    // =========================================================================
+    function solveCableSystem() {
+      try {
+        if (APP_STATE.model === 'concentrated') {
+          syncConcentratedInputs();
+          APP_STATE.solution = solveConcentratedCable();
+        } else if (APP_STATE.model === 'parabola') {
+          syncParabolaInputs();
+          APP_STATE.solution = solveParabolicCable();
+        } else {
+          syncCatenaryInputs();
+          APP_STATE.solution = solveCatenaryCable();
+        }
+
+        renderQuickSummary();
+        renderStepByStepReport();
+        renderDataTable();
+        draw2DCanvas();
+        rebuild3DScene();
+      } catch (err) {
+        console.error(err);
+        showToast(err.message);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3A. CONCENTRATED POINT LOADS SOLVER (CARTESIAN SIGN: P < 0 DOWN, P > 0 UP)
+    // -------------------------------------------------------------------------
+    function solveConcentratedCable() {
+      const d = APP_STATE.concentrated;
+      const u = UNITS[APP_STATE.unitSystem];
+      const { L, yA, yB } = d;
+
+      const loads = d.loads
+        .filter(ld => ld.x > 0 && ld.x < L)
+        .sort((a, b) => a.x - b.x);
+
+      if (loads.length === 0) {
+        throw new Error('Debe existir al menos una carga puntual dentro de la luz (0 < x < L).');
+      }
+
+      // Cartesian sign convention:
+      // P_i < 0 is a downward force (-y); P_i > 0 is an upward force (+y).
+      // Global vertical equilibrium: Ay + By + sum(P_i) = 0  =>  By = -sum(P_i) - Ay
+      // Global moment about support B (CCW positive):
+      // -Ay * L + FH * (yB - yA) + sum(P_i * (L - x_i)) = 0
+      // => Ay = (sum(P_i * (L - x_i)) + FH * (yB - yA)) / L
+      // Note: When P_i < 0 (downward loads), Ay < 0 is the downward pull on the cable at A (meaning support A pulls UP with -Ay > 0).
+      const sumM_B_loads = loads.reduce((acc, ld) => acc + ld.P * (L - ld.x), 0);
+      const totalVerticalLoad = loads.reduce((acc, ld) => acc + ld.P, 0);
+
+      function evaluateForFH(FH) {
+        const Ay = (sumM_B_loads + FH * (yB - yA)) / L;
+        const By = -totalVerticalLoad - Ay;
+
+        const nodes = [{ name: 'A', x: 0, y: yA, P: 0 }];
+        let Vy = Ay; // Vertical slope component FH * (dy/dx): negative when cable goes downward from A
+        let prevX = 0;
+        let prevY = yA;
+
+        for (let i = 0; i < loads.length; i++) {
+          const dx = loads[i].x - prevX;
+          const dy = (Vy / FH) * dx;
+          const curY = prevY + dy;
+          nodes.push({ name: `N${i + 1}`, x: loads[i].x, y: curY, P: loads[i].P });
+          // At node i: Vy_after - Vy_before = -P_i  =>  Vy_after = Vy_before - P_i
+          // (When P_i < 0 downward load, -P_i > 0 makes the cable bend upward toward B)
+          Vy -= loads[i].P;
+          prevX = loads[i].x;
+          prevY = curY;
+        }
+        nodes.push({ name: 'B', x: L, y: yB, P: 0 });
+
+        const segments = [];
+        let totalLength = 0;
+        let Tmax = 0;
+        let Tmin = Infinity;
+        let maxSegName = '';
+
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const n1 = nodes[i];
+          const n2 = nodes[i + 1];
+          const dx = n2.x - n1.x;
+          const dy = n2.y - n1.y;
+          const len = Math.hypot(dx, dy);
+          const thetaDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+          const VySeg = FH * (dy / dx);
+          const T = Math.hypot(FH, VySeg);
+          totalLength += len;
+          if (T > Tmax) {
+            Tmax = T;
+            maxSegName = `${n1.name}-${n2.name}`;
+          }
+          if (T < Tmin) Tmin = T;
+
+          segments.push({
+            id: `${n1.name}-${n2.name}`,
+            x1: n1.x, y1: n1.y, x2: n2.x, y2: n2.y,
+            dx, dy, len, thetaDeg, Vy: VySeg, T
+          });
+        }
+
+        // Static equilibrium residuals check (support reactions R_Ay = -Ay, R_By = -By)
+        const resFx = -FH + FH;
+        const resFy = (-Ay) + (-By) + totalVerticalLoad;
+        const resMB = -(-Ay) * L + FH * (yB - yA) - sumM_B_loads;
+
+        return { FH, Ay: -Ay, By: -By, nodes, segments, totalLength, Tmax, Tmin, maxSegName, resFx, resFy, resMB };
+      }
+
+      let FH = 10;
+      let closingNote = '';
+      let kIdxUsed = 0;
+      let ykTargetUsed = 0;
+      let sumM_k_leftUsed = 0;
+
+      if (APP_STATE.objective === 'solve_tensions_from_geom') {
+        const kIdx = Math.min(d.knownNodeIdx, loads.length - 1);
+        kIdxUsed = kIdx;
+        const xk = loads[kIdx].x;
+        const ykTarget = yA + d.knownSagY;
+        ykTargetUsed = ykTarget;
+        const dyTarget = ykTarget - yA;
+
+        let sumM_k_left = 0;
+        for (let i = 0; i < kIdx; i++) {
+          sumM_k_left += loads[i].P * (xk - loads[i].x);
+        }
+        sumM_k_leftUsed = sumM_k_left;
+
+        const rhs = (xk / L) * sumM_B_loads - sumM_k_left;
+        let denom = dyTarget - (xk / L) * (yB - yA);
+
+        // If user entered opposite sign for y_k vs net load direction, auto-mirror y_k smoothly with a toast notice
+        if (Math.abs(denom) < 1e-7 || rhs / denom <= 0) {
+          const flippedDy = -dyTarget;
+          const flippedDenom = flippedDy - (xk / L) * (yB - yA);
+          if (Math.abs(flippedDenom) >= 1e-7 && rhs / flippedDenom > 0) {
+            d.knownSagY = flippedDy;
+            ykTargetUsed = yA + flippedDy;
+            denom = flippedDenom;
+            const sagInput = document.getElementById('in_knownSagY');
+            if (sagInput) sagInput.value = d.knownSagY;
+            showToast(`Cota y_k ajustada automáticamente a ${d.knownSagY.toFixed(2)} ${u.len} para mantener tracción en el cable.`);
+          } else {
+            const fallbackDy = rhs <= 0 ? -Math.max(0.5, L * 0.15) : Math.max(0.5, L * 0.15);
+            d.knownSagY = fallbackDy;
+            ykTargetUsed = yA + fallbackDy;
+            denom = fallbackDy - (xk / L) * (yB - yA);
+            const sagInput = document.getElementById('in_knownSagY');
+            if (sagInput) sagInput.value = d.knownSagY;
+            showToast(`Cota y_k reajustada a ${d.knownSagY.toFixed(2)} ${u.len} para equilibrio a tracción.`);
+          }
+        }
+        FH = rhs / denom;
+        closingNote = `Se impone la cota conocida en el Nodo ${kIdx + 1} ($x_${kIdx + 1} = ${xk.toFixed(2)}\\text{ ${u.len}},\\; y_${kIdx + 1} = ${ykTargetUsed.toFixed(2)}\\text{ ${u.len}}$).`;
+      } else if (APP_STATE.objective === 'solve_geom_from_fh') {
+        FH = d.knownFH;
+        closingNote = `Se impone directamente la componente horizontal $F_H = ${FH.toFixed(3)}\\text{ ${u.force}}$.`;
+      } else {
+        const targetT = d.knownTmax;
+        // Find minimum achievable Tmax over positive FH (Tmax is unimodal convex in FH > 0)
+        let loSearch = 0.05;
+        let hiSearch = Math.max(targetT * 2, 100);
+        for (let iter = 0; iter < 60; iter++) {
+          const m1 = loSearch + (hiSearch - loSearch) / 3;
+          const m2 = hiSearch - (hiSearch - loSearch) / 3;
+          if (evaluateForFH(m1).Tmax < evaluateForFH(m2).Tmax) hiSearch = m2;
+          else loSearch = m1;
+        }
+        const fhAtMinT = 0.5 * (loSearch + hiSearch);
+        const minPossibleT = evaluateForFH(fhAtMinT).Tmax;
+
+        if (targetT <= minPossibleT + 1e-4) {
+          throw new Error(`T_max = ${targetT} ${u.force} es menor que la tensión mínima física posible (${minPossibleT.toFixed(2)} ${u.force}).`);
+        }
+
+        // Solve on the physically practical branch [fhAtMinT, targetT] where Tmax increases monotonically with FH
+        let low = fhAtMinT;
+        let high = targetT;
+        for (let iter = 0; iter < 70; iter++) {
+          const mid = 0.5 * (low + high);
+          const res = evaluateForFH(mid);
+          if (res.Tmax < targetT) low = mid;
+          else high = mid;
+        }
+        FH = 0.5 * (low + high);
+        closingNote = `Componente horizontal $F_H = ${FH.toFixed(3)}\\text{ ${u.force}}$ calculada exactamente para que el tramo crítico trabaje a $T_{\\max} = ${targetT.toFixed(3)}\\text{ ${u.force}}$.`;
+      }
+
+      const sol = evaluateForFH(FH);
+      const lowestNode = sol.nodes.reduce((minN, n) => (n.y < minN.y ? n : minN), sol.nodes[0]);
+      const sagFromLowestSupport = Math.max(0, Math.min(yA, yB) - lowestNode.y);
+
+      const xEval = Math.max(0, Math.min(L, parseFloat(document.getElementById('inputXEval').value) || L / 2));
+      const segEval = sol.segments.find(s => xEval >= s.x1 - 1e-9 && xEval <= s.x2 + 1e-9) || sol.segments[0];
+      const yEval = segEval.y1 + (segEval.dy / segEval.dx) * (xEval - segEval.x1);
+      let sEval = 0;
+      for (const s of sol.segments) {
+        if (xEval >= s.x2) sEval += s.len;
+        else if (xEval > s.x1) {
+          sEval += Math.hypot(xEval - s.x1, yEval - s.y1);
+          break;
+        }
+      }
+
+      return {
+        model: 'concentrated',
+        L, yA, yB, loads,
+        FH: sol.FH,
+        Ay: sol.Ay,
+        By: sol.By,
+        TA: sol.segments[0].T,
+        TB: sol.segments[sol.segments.length - 1].T,
+        thetaA: Math.abs(sol.segments[0].thetaDeg),
+        thetaB: Math.abs(sol.segments[sol.segments.length - 1].thetaDeg),
+        Tmax: sol.Tmax,
+        Tmin: sol.Tmin,
+        maxLocation: `Tramo ${sol.maxSegName}`,
+        sagH: sagFromLowestSupport,
+        totalLength: sol.totalLength,
+        nodes: sol.nodes,
+        segments: sol.segments,
+        xMinPoint: lowestNode.x,
+        yMinPoint: lowestNode.y,
+        evalPoint: { x: xEval, y: yEval, s: sEval, T: segEval.T, thetaDeg: segEval.thetaDeg },
+        closingNote,
+        sumM_B_loads,
+        totalVerticalLoad,
+        resFx: sol.resFx,
+        resFy: sol.resFy,
+        resMB: sol.resMB,
+        kIdxUsed,
+        ykTargetUsed,
+        sumM_k_leftUsed
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 3B. PARABOLIC CABLE SOLVER
+    // -------------------------------------------------------------------------
+    function solveParabolicCable() {
+      const d = APP_STATE.parabola;
+      const u = UNITS[APP_STATE.unitSystem];
+      const { L, yA, yB, w0 } = d;
+      const yLowSupport = Math.min(yA, yB);
+
+      function evalFromSag(h) {
+        const yO = yLowSupport - h;
+        const dA = yA - yO;
+        const dB = yB - yO;
+        const xA = L / (1 + Math.sqrt(dB / dA));
+        const xB = L - xA;
+        const FH = (w0 * xA * xA) / (2 * dA);
+        const Ay = w0 * xA;
+        const By = w0 * xB;
+        const TA = Math.hypot(FH, Ay);
+        const TB = Math.hypot(FH, By);
+        const Tmax = Math.max(TA, TB);
+        const thetaA = Math.atan2(Ay, FH) * (180 / Math.PI);
+        const thetaB = Math.atan2(By, FH) * (180 / Math.PI);
+
+        const a = w0 / FH;
+        const arcInt = (x) => 0.5 * (x * Math.sqrt(1 + (a * x) ** 2) + Math.asinh(a * x) / a);
+        const totalLength = arcInt(xB) - arcInt(-xA);
+
+        return { h, yO, dA, dB, xA, xB, FH, Ay, By, TA, TB, Tmax, thetaA, thetaB, totalLength, arcInt };
+      }
+
+      let sol;
+      let closingNote = '';
+
+      if (APP_STATE.objective === 'solve_tensions_from_geom') {
+        sol = evalFromSag(d.sagH);
+        closingNote = `Flecha conocida bajo el apoyo más bajo: $h = ${d.sagH.toFixed(3)}\\text{ ${u.len}}$.`;
+      } else if (APP_STATE.objective === 'solve_geom_from_fh') {
+        const FH = d.knownFH;
+        const xA = 0.5 * (L - (2 * FH * (yB - yA)) / (w0 * L));
+        const dA = (w0 * xA * xA) / (2 * FH);
+        const yO = yA - dA;
+        const h = yLowSupport - yO;
+        if (h <= 0) throw new Error('Con un F_H tan alto, el vértice queda por encima de los apoyos.');
+        sol = evalFromSag(h);
+        closingNote = `Componente horizontal conocida: $F_H = ${FH.toFixed(3)}\\text{ ${u.force}}$.`;
+      } else {
+        const targetT = d.knownTmax;
+        const minPossibleT = w0 * Math.max(L / 2, Math.abs(yB - yA));
+        if (targetT <= minPossibleT) {
+          throw new Error(`T_max debe ser mayor que ${minPossibleT.toFixed(2)} ${u.force} para equilibrar la carga.`);
+        }
+        let low = 0.001, high = L * 5;
+        for (let i = 0; i < 70; i++) {
+          const mid = 0.5 * (low + high);
+          const test = evalFromSag(mid);
+          if (test.Tmax > targetT) low = mid;
+          else high = mid;
+        }
+        sol = evalFromSag(0.5 * (low + high));
+        closingNote = `Flecha $h = ${sol.h.toFixed(3)}\\text{ ${u.len}}$ calculada para $T_{\\max} = ${targetT.toFixed(3)}\\text{ ${u.force}}$.`;
+      }
+
+      const N = 80;
+      const curvePoints = [];
+      for (let i = 0; i <= N; i++) {
+        const xG = (L * i) / N;
+        const xRelO = xG - sol.xA;
+        const yG = sol.yO + (w0 * xRelO * xRelO) / (2 * sol.FH);
+        const Vy = w0 * xRelO;
+        const T = Math.hypot(sol.FH, Vy);
+        const s = sol.arcInt(xRelO) - sol.arcInt(-sol.xA);
+        const thetaDeg = Math.atan2(Vy, sol.FH) * (180 / Math.PI);
+        curvePoints.push({ x: xG, xRelO, y: yG, s, T, thetaDeg });
+      }
+
+      const xEval = Math.max(0, Math.min(L, parseFloat(document.getElementById('inputXEval').value) || L / 2));
+      const xEvalO = xEval - sol.xA;
+      const yEval = sol.yO + (w0 * xEvalO * xEvalO) / (2 * sol.FH);
+      const VyEval = w0 * xEvalO;
+      const TEval = Math.hypot(sol.FH, VyEval);
+      const sEval = sol.arcInt(xEvalO) - sol.arcInt(-sol.xA);
+      const thetaEval = Math.atan2(VyEval, sol.FH) * (180 / Math.PI);
+
+      return {
+        model: 'parabola',
+        L, yA, yB, w0,
+        ...sol,
+        sagH: sol.h,
+        Tmin: sol.FH,
+        maxLocation: sol.TA >= sol.TB ? 'Apoyo A (x = 0)' : `Apoyo B (x = ${L} ${u.len})`,
+        xMinPoint: sol.xA,
+        yMinPoint: sol.yO,
+        curvePoints,
+        evalPoint: { x: xEval, y: yEval, s: sEval, T: TEval, thetaDeg: thetaEval },
+        closingNote
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 3C. CATENARY CABLE SOLVER
+    // -------------------------------------------------------------------------
+    function solveCatenaryCable() {
+      const d = APP_STATE.catenary;
+      const u = UNITS[APP_STATE.unitSystem];
+      const { L, yA, yB, w0 } = d;
+      const yLowSupport = Math.min(yA, yB);
+      const iterationsLog = [];
+
+      function solveCatenaryForSag(h, recordLog = false) {
+        const yO = yLowSupport - h;
+        const dA = yA - yO;
+        const dB = yB - yO;
+
+        const xA0 = L / (1 + Math.sqrt(dB / dA));
+        let c = Math.max(0.05, (xA0 * xA0) / (2 * dA));
+
+        for (let iter = 1; iter <= 40; iter++) {
+          const uA = 1 + dA / c;
+          const uB = 1 + dB / c;
+          const xA = c * Math.acosh(uA);
+          const xB = c * Math.acosh(uB);
+          const f = xA + xB - L;
+
+          const dxA_dc = Math.acosh(uA) - (dA / c) / Math.sqrt(uA * uA - 1);
+          const dxB_dc = Math.acosh(uB) - (dB / c) / Math.sqrt(uB * uB - 1);
+          const df = dxA_dc + dxB_dc;
+
+          if (recordLog && iter <= 8) {
+            iterationsLog.push({ iter, c, FH: w0 * c, err: f });
+          }
+
+          if (Math.abs(f) < 1e-10) break;
+          c = Math.max(1e-5, c - f / df);
+        }
+
+        const xA = c * Math.acosh(1 + dA / c);
+        const xB = L - xA;
+        const FH = w0 * c;
+        const sA = c * Math.sinh(xA / c);
+        const sB = c * Math.sinh(xB / c);
+        const totalLength = sA + sB;
+        const Ay = w0 * sA;
+        const By = w0 * sB;
+        const TA = FH + w0 * dA;
+        const TB = FH + w0 * dB;
+        const Tmax = Math.max(TA, TB);
+        const thetaA = Math.atan(Math.sinh(xA / c)) * (180 / Math.PI);
+        const thetaB = Math.atan(Math.sinh(xB / c)) * (180 / Math.PI);
+
+        return { c, h, yO, dA, dB, xA, xB, FH, sA, sB, totalLength, Ay, By, TA, TB, Tmax, thetaA, thetaB };
+      }
+
+      let sol;
+      let closingNote = '';
+
+      if (APP_STATE.objective === 'solve_tensions_from_geom') {
+        sol = solveCatenaryForSag(d.sagH, true);
+        closingNote = `Flecha conocida $h = ${d.sagH.toFixed(3)}\\text{ ${u.len}}$, obteniéndose el parámetro $c = F_H/w_0 = ${sol.c.toFixed(4)}\\text{ ${u.len}}$.`;
+      } else {
+        const targetT = d.knownTmax;
+        const minPossibleT = w0 * (L * 0.5 + Math.abs(yB - yA));
+        if (targetT <= minPossibleT) {
+          throw new Error(`T_max = ${targetT} ${u.force} es insuficiente para sostener el peso propio del cable.`);
+        }
+        let low = 0.005, high = L * 4;
+        for (let i = 0; i < 65; i++) {
+          const mid = 0.5 * (low + high);
+          const test = solveCatenaryForSag(mid, false);
+          if (test.Tmax > targetT) low = mid;
+          else high = mid;
+        }
+        sol = solveCatenaryForSag(0.5 * (low + high), true);
+        closingNote = `Flecha $h = ${sol.h.toFixed(3)}\\text{ ${u.len}}$ y $F_H = ${sol.FH.toFixed(3)}\\text{ ${u.force}}$ resueltos para $T_{\\max} = ${targetT.toFixed(3)}\\text{ ${u.force}}$.`;
+      }
+
+      const N = 80;
+      const curvePoints = [];
+      for (let i = 0; i <= N; i++) {
+        const xG = (L * i) / N;
+        const xRelO = xG - sol.xA;
+        const yG = sol.yO + sol.c * (Math.cosh(xRelO / sol.c) - 1);
+        const s = sol.sA + sol.c * Math.sinh(xRelO / sol.c);
+        const T = sol.FH * Math.cosh(xRelO / sol.c);
+        const thetaDeg = Math.atan(Math.sinh(xRelO / sol.c)) * (180 / Math.PI);
+        curvePoints.push({ x: xG, xRelO, y: yG, s, T, thetaDeg });
+      }
+
+      const xEval = Math.max(0, Math.min(L, parseFloat(document.getElementById('inputXEval').value) || L / 2));
+      const xEvalO = xEval - sol.xA;
+      const yEval = sol.yO + sol.c * (Math.cosh(xEvalO / sol.c) - 1);
+      const sEval = sol.sA + sol.c * Math.sinh(xEvalO / sol.c);
+      const TEval = sol.FH * Math.cosh(xEvalO / sol.c);
+      const thetaEval = Math.atan(Math.sinh(xEvalO / sol.c)) * (180 / Math.PI);
+
+      return {
+        model: 'catenary',
+        L, yA, yB, w0,
+        ...sol,
+        sagH: sol.h,
+        Tmin: sol.FH,
+        maxLocation: sol.TA >= sol.TB ? 'Apoyo A (x = 0)' : `Apoyo B (x = ${L} ${u.len})`,
+        xMinPoint: sol.xA,
+        yMinPoint: sol.yO,
+        curvePoints,
+        evalPoint: { x: xEval, y: yEval, s: sEval, T: TEval, thetaDeg: thetaEval },
+        iterationsLog,
+        closingNote
+      };
+    }
+
+    // =========================================================================
+    // 4. SUMMARY CARDS & EXHAUSTIVE STEP-BY-STEP DERIVATION REPORT
+    // =========================================================================
+    function renderQuickSummary() {
+      const s = APP_STATE.solution;
+      const u = UNITS[APP_STATE.unitSystem];
+      const grid = document.getElementById('quickSummaryGrid');
+
+      const items = [
+        { label: 'Comp. Horizontal F_H', val: `${s.FH.toFixed(3)} ${u.force}`, highlight: true },
+        { label: 'Tensión Máxima T_max', val: `${s.Tmax.toFixed(3)} ${u.force}`, sub: s.maxLocation, highlight: true },
+        { label: 'Tensión Apoyo A (T_A)', val: `${s.TA.toFixed(3)} ${u.force}`, sub: `θ_A = ${s.thetaA.toFixed(2)}°` },
+        { label: 'Tensión Apoyo B (T_B)', val: `${s.TB.toFixed(3)} ${u.force}`, sub: `θ_B = ${s.thetaB.toFixed(2)}°` },
+        { label: 'Longitud Total Cable S', val: `${s.totalLength.toFixed(3)} ${u.len}`, sub: `Luz L = ${s.L} ${u.len}` },
+        { label: 'Flecha Máxima h', val: `${s.sagH.toFixed(3)} ${u.len}`, sub: `x_mín = ${s.xMinPoint.toFixed(2)} ${u.len}` },
+        { label: `En x = ${s.evalPoint.x.toFixed(2)} ${u.len}`, val: `T = ${s.evalPoint.T.toFixed(3)} ${u.force}`, sub: `y = ${s.evalPoint.y.toFixed(2)} ${u.len}, θ = ${s.evalPoint.thetaDeg.toFixed(1)}°` },
+        { label: 'Reacciones Verticales', val: `Ay=${s.Ay.toFixed(2)}, By=${s.By.toFixed(2)} ${u.force}`, sub: `Ax = Bx = ${s.FH.toFixed(2)} ${u.force}` }
+      ];
+
+      grid.innerHTML = items.map(it => `
+        <div class="p-3 rounded-xl border ${it.highlight ? 'bg-utiPurple text-white border-utiPurple shadow-sm' : 'bg-purple-50/40 text-slate-800 border-purple-100'}">
+          <div class="text-[10px] uppercase font-extrabold ${it.highlight ? 'text-utiOrange' : 'text-utiPurple'}">${it.label}</div>
+          <div class="text-sm font-black font-mono mt-0.5">${it.val}</div>
+          ${it.sub ? `<div class="text-[10px] mt-0.5 ${it.highlight ? 'text-purple-200' : 'text-slate-500'}">${it.sub}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderStepByStepReport() {
+      const s = APP_STATE.solution;
+      const u = UNITS[APP_STATE.unitSystem];
+      const container = document.getElementById('stepByStepContainer');
+
+      if (s.model === 'concentrated') {
+        const loadsMomentTerms = s.loads.map(ld => `(${(-ld.P)})(${s.L} - ${ld.x})`).join(' + ');
+        const segBreakdown = s.segments.map((seg, i) => `
+          <div class="p-2.5 rounded-lg bg-white border border-purple-100 text-xs font-mono">
+            <span class="font-bold text-utiPurple">Tramo ${i + 1} (${seg.id}):</span>
+            $\\Delta x_${i + 1} = ${seg.dx.toFixed(2)}\\text{ ${u.len}},\\; \\Delta y_${i + 1} = ${seg.dy.toFixed(3)}\\text{ ${u.len}},\\; \\theta_${i + 1} = \\arctan\\left(\\frac{${seg.dy.toFixed(3)}}{${seg.dx.toFixed(2)}}\\right) = ${seg.thetaDeg.toFixed(2)}^\\circ,\\; T_${i + 1} = \\sqrt{${s.FH.toFixed(3)}^2 + (${seg.Vy.toFixed(3)})^2} = \\mathbf{${seg.T.toFixed(3)}\\text{ ${u.force}}}$
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 1: Ecuaciones de Equilibrio Global del Cable</h4>
+            <p class="mt-1">Como el cable no soporta fuerzas horizontales intermedias ($\\sum F_x = 0$), la componente horizontal de la tensión es constante en todos los tramos:</p>
+            $$A_x = B_x = T_i \\cos\\theta_i = F_H = \\text{cte}$$
+            <p>Aplicando suma de momentos respecto al apoyo derecho $B$ ($\\sum M_B = 0$) con convención cartesiana ($P_i &lt; 0$ hacia abajo, $P_i &gt; 0$ hacia arriba):</p>
+            $$-A_y L + F_H(y_B - y_A) - \\sum_{i=1}^{${s.loads.length}} P_i (L - x_i) = 0$$
+            $$A_y = \\frac{${loadsMomentTerms} + F_H(${s.yB} - ${s.yA})}{${s.L}} = \\frac{${s.sumM_B_loads.toFixed(3)} + F_H(${(s.yB - s.yA).toFixed(2)})}{${s.L}}$$
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 2: Condición de Cierre, Componente Horizontal $F_H$ y Reacciones</h4>
+            <p class="mt-1">${s.closingNote}</p>
+            $$F_H = \\mathbf{${s.FH.toFixed(4)}\\text{ ${u.force}}}$$
+            <p>Sustituyendo $F_H$ en las ecuaciones de equilibrio global ($\\sum M_B = 0$ y $\\sum F_y = 0$):</p>
+            $$A_y = \\frac{${s.sumM_B_loads.toFixed(3)} + (${s.FH.toFixed(4)})(${(s.yB - s.yA).toFixed(2)})}{${s.L}} = \\mathbf{${s.Ay.toFixed(4)}\\text{ ${u.force}}}$$
+            $$B_y = -\\sum P_i - A_y = ${(-s.totalVerticalLoad).toFixed(3)} - ${s.Ay.toFixed(4)} = \\mathbf{${s.By.toFixed(4)}\\text{ ${u.force}}}$$
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 3: Cálculo Tramo por Tramo de Pendientes $\\theta_i$ y Tensiones $T_i$</h4>
+            <p class="mt-1 mb-2">En cada tramo $i$, la fuerza cortante vertical interna es $V_{y,i}$ y la elevación nodal cumple $y_{i+1} = y_i + \\frac{V_{y,i}}{F_H}\\Delta x_i$:</p>
+            <div class="space-y-1.5">${segBreakdown}</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 4: Longitud Total $S$, Tensión Máxima y Verificación de Equilibrio</h4>
+            $$S = \\sum_{i=1}^{${s.segments.length}} \\sqrt{\\Delta x_i^2 + \\Delta y_i^2} = ${s.segments.map(sg => sg.len.toFixed(3)).join(' + ')} = \\mathbf{${s.totalLength.toFixed(4)}\\text{ ${u.len}}}$$
+            $$T_{\\max} = \\mathbf{${s.Tmax.toFixed(4)}\\text{ ${u.force}}}\\text{ (ubicada en ${s.maxLocation})}$$
+            <div class="mt-2 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-mono text-xs">
+              <strong>Verificación Estática Exacta:</strong>
+              $\\sum F_x = ${s.resFx.toExponential(1)}\\text{ ${u.force}},\\quad \\sum F_y = ${s.resFy.toExponential(1)}\\text{ ${u.force}},\\quad \\sum M_B = ${s.resMB.toExponential(1)}\\text{ ${u.force}\\cdot${u.len}}$ ✓
+            </div>
+          </div>
+        `;
+      } else if (s.model === 'parabola') {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 1: Ubicación del Punto Más Bajo $O$ (Vértice de la Parábola)</h4>
+            <p class="mt-1">${s.closingNote} Las distancias verticales desde el vértice $O$ hasta los apoyos $A$ y $B$ son $d_A = ${s.dA.toFixed(3)}\\text{ ${u.len}}$ y $d_B = ${s.dB.toFixed(3)}\\text{ ${u.len}}$.</p>
+            $$x_A = \\frac{L}{1 + \\sqrt{d_B / d_A}} = \\frac{${s.L}}{1 + \\sqrt{${s.dB.toFixed(3)} / ${s.dA.toFixed(3)}}} = \\mathbf{${s.xA.toFixed(4)}\\text{ ${u.len}}}, \\qquad x_B = L - x_A = \\mathbf{${s.xB.toFixed(4)}\\text{ ${u.len}}}$$
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 2: Ecuación de la Curva y Componente Horizontal $F_H$</h4>
+            <p class="mt-1">Con origen local $(x', y')$ en el punto más bajo $O$, la ecuación diferencial $\\frac{d^2y'}{dx'^2} = \\frac{w_0}{F_H}$ produce:</p>
+            $$F_H = \\frac{w_0 x_A^2}{2 d_A} = \\frac{(${s.w0})(${s.xA.toFixed(4)})^2}{2(${s.dA.toFixed(3)})} = \\mathbf{${s.FH.toFixed(4)}\\text{ ${u.force}}}$$
+            $$y'(x') = \\frac{w_0}{2F_H}x'^2 = \\frac{${s.w0}}{2(${s.FH.toFixed(4)})}x'^2 = ${(s.w0 / (2 * s.FH)).toFixed(6)}\\,x'^2$$
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 3: Reacciones en Apoyos, Ángulos de Inclinación y Tensiones Extremas</h4>
+            $$A_y = w_0 x_A = (${s.w0})(${s.xA.toFixed(4)}) = \\mathbf{${s.Ay.toFixed(4)}\\text{ ${u.force}}}, \\qquad B_y = w_0 x_B = (${s.w0})(${s.xB.toFixed(4)}) = \\mathbf{${s.By.toFixed(4)}\\text{ ${u.force}}}$$
+            $$T_A = \\sqrt{F_H^2 + A_y^2} = \\sqrt{${s.FH.toFixed(3)}^2 + ${s.Ay.toFixed(3)}^2} = \\mathbf{${s.TA.toFixed(4)}\\text{ ${u.force}}}, \\qquad \\theta_A = \\arctan\\left(\\frac{A_y}{F_H}\\right) = \\mathbf{${s.thetaA.toFixed(2)}^\\circ}$$
+            $$T_B = \\sqrt{F_H^2 + B_y^2} = \\sqrt{${s.FH.toFixed(3)}^2 + ${s.By.toFixed(3)}^2} = \\mathbf{${s.TB.toFixed(4)}\\text{ ${u.force}}}, \\qquad \\theta_B = \\arctan\\left(\\frac{B_y}{F_H}\\right) = \\mathbf{${s.thetaB.toFixed(2)}^\\circ}$$
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 4: Longitud Total del Cable Parabólico $S$ y Punto Evaluado $x = ${s.evalPoint.x.toFixed(2)}\\text{ ${u.len}}$</h4>
+            $$S = \\int_{-x_A}^{x_B} \\sqrt{1 + \\left(\\frac{w_0 x'}{F_H}\\right)^2}\\,dx' = \\mathbf{${s.totalLength.toFixed(4)}\\text{ ${u.len}}}$$
+            $$T(x=${s.evalPoint.x.toFixed(2)}) = \\sqrt{F_H^2 + [w_0(x - x_A)]^2} = \\mathbf{${s.evalPoint.T.toFixed(4)}\\text{ ${u.force}}}$$
+          </div>
+        `;
+      } else {
+        const iterRows = s.iterationsLog.map(it =>
+          `Iter ${it.iter}: c = ${it.c.toFixed(5)} ${u.len} → F_H = ${it.FH.toFixed(4)} ${u.force} (error = ${Math.abs(it.err).toExponential(2)})`
+        ).join('  |  ');
+
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 1: Parámetro de Catenaria $c = F_H / w_0$ y Ubicación del Punto Más Bajo $O$</h4>
+            <p class="mt-1">${s.closingNote} Resolviendo la ecuación trascendente de cierre horizontal $x_A + x_B = L$:</p>
+            $$c\\,\\text{acosh}\\!\\left(1+\\frac{d_A}{c}\\right) + c\\,\\text{acosh}\\!\\left(1+\\frac{d_B}{c}\\right) = ${s.L} \\implies c = \\mathbf{${s.c.toFixed(4)}\\text{ ${u.len}}}$$
+            $$x_A = c\\,\\text{acosh}\\!\\left(1+\\frac{${s.dA.toFixed(3)}}{${s.c.toFixed(4)}}\\right) = \\mathbf{${s.xA.toFixed(4)}\\text{ ${u.len}}}, \\qquad x_B = L - x_A = \\mathbf{${s.xB.toFixed(4)}\\text{ ${u.len}}}$$
+            <div class="mt-2 p-2.5 rounded-lg bg-white border border-purple-100 font-mono text-[11px] text-slate-600 overflow-x-auto">
+              <strong>Registro de convergencia:</strong> ${iterRows}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 2: Componente Horizontal $F_H$, Longitud de Arco $S$ y Reacciones Verticales</h4>
+            $$F_H = w_0 \\cdot c = (${s.w0})(${s.c.toFixed(4)}) = \\mathbf{${s.FH.toFixed(4)}\\text{ ${u.force}}}$$
+            $$s_A = c\\sinh\\left(\\frac{x_A}{c}\\right) = \\mathbf{${s.sA.toFixed(4)}\\text{ ${u.len}}}, \\qquad s_B = c\\sinh\\left(\\frac{x_B}{c}\\right) = \\mathbf{${s.sB.toFixed(4)}\\text{ ${u.len}}}, \\qquad S = s_A + s_B = \\mathbf{${s.totalLength.toFixed(4)}\\text{ ${u.len}}}$$
+            $$A_y = w_0 s_A = \\mathbf{${s.Ay.toFixed(4)}\\text{ ${u.force}}}, \\qquad B_y = w_0 s_B = \\mathbf{${s.By.toFixed(4)}\\text{ ${u.force}}}$$
+          </div>
+
+          <div class="p-4 rounded-xl bg-purple-50/50 border border-purple-100">
+            <h4 class="font-extrabold text-utiPurple text-base">Paso 3: Tensiones Extremas y en Punto Evaluado $x = ${s.evalPoint.x.toFixed(2)}\\text{ ${u.len}}$</h4>
+            $$T_{\\min} = F_H = \\mathbf{${s.FH.toFixed(4)}\\text{ ${u.force}}}$$
+            $$T_A = F_H + w_0 d_A = ${s.FH.toFixed(4)} + (${s.w0})(${s.dA.toFixed(3)}) = \\mathbf{${s.TA.toFixed(4)}\\text{ ${u.force}}}\\;(\\theta_A = ${s.thetaA.toFixed(2)}^\\circ)$$
+            $$T_B = F_H + w_0 d_B = ${s.FH.toFixed(4)} + (${s.w0})(${s.dB.toFixed(3)}) = \\mathbf{${s.TB.toFixed(4)}\\text{ ${u.force}}}\\;(\\theta_B = ${s.thetaB.toFixed(2)}^\\circ)$$
+          </div>
+        `;
+      }
+
+      renderKaTeXInElement(container);
+    }
+
+    function renderDataTable() {
+      const s = APP_STATE.solution;
+      const u = UNITS[APP_STATE.unitSystem];
+      const thead = document.getElementById('resultsTableHead');
+      const tbody = document.getElementById('resultsTableBody');
+
+      if (s.model === 'concentrated') {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5 text-left">Tramo</th>
+            <th class="px-3 py-2.5 text-right">x_inicial (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">x_final (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">y_inicial (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">y_final (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">Longitud Δs (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">Ángulo θ (°)</th>
+            <th class="px-3 py-2.5 text-right">Tensión T (${u.force})</th>
+          </tr>
+        `;
+        tbody.innerHTML = s.segments.map(seg => `
+          <tr class="hover:bg-purple-50/40">
+            <td class="px-3 py-2 font-extrabold text-utiPurple">${seg.id}</td>
+            <td class="px-3 py-2 text-right">${seg.x1.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${seg.x2.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${seg.y1.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${seg.y2.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${seg.len.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${seg.thetaDeg.toFixed(2)}°</td>
+            <td class="px-3 py-2 text-right font-extrabold text-utiOrange">${seg.T.toFixed(3)}</td>
+          </tr>
+        `).join('');
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5 text-left">Estación</th>
+            <th class="px-3 py-2.5 text-right">x desde A (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">x' desde O (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">Elevación y (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">Arco s (${u.len})</th>
+            <th class="px-3 py-2.5 text-right">Pendiente θ (°)</th>
+            <th class="px-3 py-2.5 text-right">Tensión T (${u.force})</th>
+          </tr>
+        `;
+        const rows = [];
+        for (let k = 0; k <= 10; k++) {
+          const idx = Math.round((k / 10) * (s.curvePoints.length - 1));
+          const pt = s.curvePoints[idx];
+          rows.push(`
+            <tr class="hover:bg-purple-50/40">
+              <td class="px-3 py-2 font-extrabold text-utiPurple">${k * 10}% L</td>
+              <td class="px-3 py-2 text-right">${pt.x.toFixed(3)}</td>
+              <td class="px-3 py-2 text-right">${pt.xRelO.toFixed(3)}</td>
+              <td class="px-3 py-2 text-right">${pt.y.toFixed(3)}</td>
+              <td class="px-3 py-2 text-right">${pt.s.toFixed(3)}</td>
+              <td class="px-3 py-2 text-right">${pt.thetaDeg.toFixed(2)}°</td>
+              <td class="px-3 py-2 text-right font-extrabold text-utiOrange">${pt.T.toFixed(3)}</td>
+            </tr>
+          `);
+        }
+        tbody.innerHTML = rows.join('');
+      }
+    }
+
+    function copyCalculationReport() {
+      const s = APP_STATE.solution;
+      const u = UNITS[APP_STATE.unitSystem];
+      const text = [
+        `UNIVERSIDAD TECNOLÓGICA INDOAMÉRICA — ANÁLISIS DE CABLES`,
+        `Luz L = ${s.L} ${u.len} | y_A = ${s.yA} ${u.len}, y_B = ${s.yB} ${u.len}`,
+        `Componente Horizontal F_H = ${s.FH.toFixed(4)} ${u.force}`,
+        `Tensión en A: T_A = ${s.TA.toFixed(4)} ${u.force} (θ_A = ${s.thetaA.toFixed(2)}°)`,
+        `Tensión en B: T_B = ${s.TB.toFixed(4)} ${u.force} (θ_B = ${s.thetaB.toFixed(2)}°)`,
+        `Tensión Máxima: T_max = ${s.Tmax.toFixed(4)} ${u.force} (${s.maxLocation})`,
+        `Longitud Total del Cable: S = ${s.totalLength.toFixed(4)} ${u.len}`,
+        `Flecha Máxima: h = ${s.sagH.toFixed(4)} ${u.len}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Memoria de cálculo copiada al portapapeles.');
+    }
+
+    function renderKaTeXInElement(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. 2D TECHNICAL CANVAS (DOWNWARD FORCES & AXIAL TENSION DIAGRAM)
+    // =========================================================================
+    let hover2DX = null;
+
+    function resize2DCanvas() {
+      const wrapper = document.getElementById('canvas2DWrapper');
+      const canvas = document.getElementById('cable2DCanvas');
+      if (!wrapper || !canvas) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, rect.width * dpr);
+      canvas.height = Math.max(250, rect.height * dpr);
+      draw2DCanvas();
+    }
+
+    function draw2DCanvas() {
+      const canvas = document.getElementById('cable2DCanvas');
+      const s = APP_STATE.solution;
+      if (!canvas || !s) return;
+
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = canvas.width / dpr;
+      const H = canvas.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const u = UNITS[APP_STATE.unitSystem];
+      const originMode = document.getElementById('origin2DSelect').value;
+      const xShift = originMode === 'O' ? -s.xMinPoint : 0;
+      const yShift = originMode === 'O' ? -s.yMinPoint : -s.yA;
+
+      const padL = 56, padR = 36, padT = 30, padB = 26;
+      const topH = H * 0.63;
+      const botTop = H * 0.72;
+      const botH = H - botTop - padB;
+      const plotW = W - padL - padR;
+
+      // Y bounds including all nodes (handles both downward sag and upward lift nodes)
+      let minY = Math.min(s.yA, s.yB, s.yMinPoint);
+      let maxY = Math.max(s.yA, s.yB);
+      if (s.model === 'concentrated') {
+        s.nodes.forEach(n => {
+          if (n.y < minY) minY = n.y;
+          if (n.y > maxY) maxY = n.y;
+        });
+      }
+      const yRange = Math.max(1, maxY - minY);
+      minY -= yRange * 0.28;
+      maxY += yRange * 0.28;
+
+      const toPxX = (xGlobal) => padL + (xGlobal / s.L) * plotW;
+      const toPxY = (yGlobal) => padT + ((maxY - yGlobal) / (maxY - minY)) * (topH - padT);
+
+      // Grid
+      ctx.strokeStyle = '#ede9f5';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const gx = padL + (plotW * i) / 10;
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, topH); ctx.stroke();
+      }
+      for (let j = 0; j <= 5; j++) {
+        const gy = padT + ((topH - padT) * j) / 5;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      }
+
+      // Origin axes
+      const oxPx = toPxX(originMode === 'O' ? s.xMinPoint : 0);
+      const oyPx = toPxY(originMode === 'O' ? s.yMinPoint : s.yA);
+      ctx.strokeStyle = '#a78bfa';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, oyPx); ctx.lineTo(padL + plotW, oyPx);
+      ctx.moveTo(oxPx, padT); ctx.lineTo(oxPx, topH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cable geometry
+      ctx.strokeStyle = '#3A1563';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      if (s.model === 'concentrated') {
+        s.nodes.forEach((n, idx) => {
+          const px = toPxX(n.x), py = toPxY(n.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+      } else {
+        s.curvePoints.forEach((pt, idx) => {
+          const px = toPxX(pt.x), py = toPxY(pt.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+      }
+      ctx.stroke();
+
+      // Loads rendering (Cartesian: P < 0 downward ↓, P > 0 upward ↑)
+      if (s.model === 'concentrated') {
+        s.nodes.forEach((n, idx) => {
+          const px = toPxX(n.x), py = toPxY(n.y);
+          if (Math.abs(n.P) > 1e-9) {
+            if (n.P < 0) {
+              // Downward force vector pulling straight down from node
+              drawArrow2D(ctx, px, py + 4, px, py + 38, '#F37021', 2.3);
+              ctx.fillStyle = '#c2410c';
+              ctx.font = 'bold 11px JetBrains Mono';
+              ctx.fillText(`P${idx}=${n.P}${u.force} ↓`, px - 32, py + 50);
+            } else {
+              // Upward force vector pulling straight up from node
+              drawArrow2D(ctx, px, py - 4, px, py - 38, '#0284c7', 2.3);
+              ctx.fillStyle = '#0369a1';
+              ctx.font = 'bold 11px JetBrains Mono';
+              ctx.fillText(`P${idx}=+${n.P}${u.force} ↑`, px - 32, py - 43);
+            }
+          }
+          ctx.fillStyle = '#F37021';
+          ctx.beginPath(); ctx.arc(px, py, 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3A1563'; ctx.lineWidth = 1.6; ctx.stroke();
+        });
+      } else {
+        const stepCount = 14;
+        const loadColor = s.model === 'parabola' ? '#F37021' : '#059669';
+        ctx.strokeStyle = loadColor;
+        ctx.fillStyle = loadColor;
+        ctx.font = 'bold 11px JetBrains Mono';
+        for (let i = 1; i < stepCount; i++) {
+          const idx = Math.round((i / stepCount) * (s.curvePoints.length - 1));
+          const pt = s.curvePoints[idx];
+          const px = toPxX(pt.x), py = toPxY(pt.y);
+          drawArrow2D(ctx, px, py - 22, px, py - 4, loadColor, 1.4);
+        }
+        const midPt = s.curvePoints[Math.floor(s.curvePoints.length / 2)];
+        ctx.fillText(`w₀ = ${s.w0} ${u.distLoad} ↓`, toPxX(midPt.x) - 42, toPxY(midPt.y) - 27);
+      }
+
+      // Supports A and B + Reaction vectors
+      const ax = toPxX(0), ay = toPxY(s.yA);
+      const bx = toPxX(s.L), by = toPxY(s.yB);
+      drawSupportPin(ctx, ax, ay, 'A');
+      drawSupportPin(ctx, bx, by, 'B');
+
+      const radA = (s.thetaA * Math.PI) / 180;
+      const radB = (s.thetaB * Math.PI) / 180;
+      drawArrow2D(ctx, ax, ay, ax - 34 * Math.cos(radA), ay - 34 * Math.sin(radA), '#3A1563', 2.4);
+      drawArrow2D(ctx, bx, by, bx + 34 * Math.cos(radB), by - 34 * Math.sin(radB), '#3A1563', 2.4);
+
+      ctx.fillStyle = '#3A1563';
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText(`TA=${s.TA.toFixed(1)}${u.force}`, ax + 8, ay - 12);
+      ctx.fillText(`TB=${s.TB.toFixed(1)}${u.force}`, bx - 74, by - 12);
+
+      // Lowest point O
+      const minPxX = toPxX(s.xMinPoint);
+      const minPxY = toPxY(s.yMinPoint);
+      ctx.fillStyle = '#059669';
+      ctx.beginPath(); ctx.arc(minPxX, minPxY, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '10px Inter';
+      ctx.fillText(`O (${(s.xMinPoint + xShift).toFixed(1)}, ${(s.yMinPoint + yShift).toFixed(1)})`, minPxX + 6, minPxY + 13);
+
+      // Bottom Tension Diagram
+      ctx.fillStyle = '#faf8ff';
+      ctx.fillRect(padL, botTop, plotW, botH);
+      ctx.strokeStyle = '#ddd6fe';
+      ctx.strokeRect(padL, botTop, plotW, botH);
+
+      ctx.fillStyle = '#3A1563';
+      ctx.font = 'bold 10px Inter';
+      ctx.fillText(`Distribución de Tensión Axial T(x) [${u.force}] — Mín: ${s.Tmin.toFixed(2)}, Máx: ${s.Tmax.toFixed(2)}`, padL + 6, botTop - 5);
+
+      const tMinPlot = s.Tmin * 0.85;
+      const tMaxPlot = s.Tmax * 1.08;
+      const toTensionY = (Tval) => botTop + botH - ((Tval - tMinPlot) / Math.max(0.1, tMaxPlot - tMinPlot)) * (botH - 10) - 4;
+
+      ctx.strokeStyle = '#F37021';
+      ctx.fillStyle = 'rgba(243, 112, 33, 0.18)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, botTop + botH);
+
+      if (s.model === 'concentrated') {
+        s.segments.forEach(seg => {
+          ctx.lineTo(toPxX(seg.x1), toTensionY(seg.T));
+          ctx.lineTo(toPxX(seg.x2), toTensionY(seg.T));
+        });
+      } else {
+        s.curvePoints.forEach(pt => {
+          ctx.lineTo(toPxX(pt.x), toTensionY(pt.T));
+        });
+      }
+      ctx.lineTo(padL + plotW, botTop + botH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (hover2DX !== null && hover2DX >= 0 && hover2DX <= s.L) {
+        const hx = toPxX(hover2DX);
+        ctx.strokeStyle = '#3A1563';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, botTop + botH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    function drawArrow2D(ctx, x1, y1, x2, y2, color, width = 2) {
+      const headLen = 7;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSupportPin(ctx, x, y, label) {
+      ctx.save();
+      ctx.fillStyle = '#3A1563';
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F37021';
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#3A1563';
+      ctx.font = 'bold 12px Inter';
+      ctx.fillText(label, x - 4, y - 10);
+      ctx.restore();
+    }
+
+    function setup2DCanvasEvents() {
+      const canvas = document.getElementById('cable2DCanvas');
+      const tooltip = document.getElementById('hover2DTooltip');
+
+      const handleMove = (clientX) => {
+        const s = APP_STATE.solution;
+        if (!s) return;
+        const rect = canvas.getBoundingClientRect();
+        const padL = 56, padR = 36;
+        const plotW = rect.width - padL - padR;
+        const relX = clientX - rect.left - padL;
+        if (relX < 0 || relX > plotW) {
+          hover2DX = null;
+          tooltip.classList.add('hidden');
+          draw2DCanvas();
+          return;
+        }
+        const xVal = (relX / plotW) * s.L;
+        hover2DX = xVal;
+
+        const u = UNITS[APP_STATE.unitSystem];
+        const originMode = document.getElementById('origin2DSelect').value;
+        const xShift = originMode === 'O' ? -s.xMinPoint : 0;
+        const yShift = originMode === 'O' ? -s.yMinPoint : -s.yA;
+
+        let yVal = 0, TVal = 0, thetaVal = 0;
+        if (s.model === 'concentrated') {
+          const seg = s.segments.find(sg => xVal >= sg.x1 - 1e-6 && xVal <= sg.x2 + 1e-6) || s.segments[0];
+          yVal = seg.y1 + (seg.dy / seg.dx) * (xVal - seg.x1);
+          TVal = seg.T;
+          thetaVal = seg.thetaDeg;
+        } else {
+          const idx = Math.min(s.curvePoints.length - 1, Math.max(0, Math.round((xVal / s.L) * (s.curvePoints.length - 1))));
+          const pt = s.curvePoints[idx];
+          yVal = pt.y;
+          TVal = pt.T;
+          thetaVal = pt.thetaDeg;
+        }
+
+        tooltip.innerHTML = `
+          <div class="text-utiOrange font-bold">Inspección en Tiempo Real</div>
+          <div>x = ${(xVal + xShift).toFixed(2)} ${u.len}</div>
+          <div>y = ${(yVal + yShift).toFixed(2)} ${u.len}</div>
+          <div>T(x) = <span class="text-utiOrange font-bold">${TVal.toFixed(2)} ${u.force}</span></div>
+          <div>θ(x) = ${thetaVal.toFixed(2)}°</div>
+        `;
+        tooltip.classList.remove('hidden');
+        draw2DCanvas();
+      };
+
+      canvas.addEventListener('mousemove', (e) => handleMove(e.clientX));
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) handleMove(e.touches[0].clientX);
+      }, { passive: true });
+      canvas.addEventListener('mouseleave', () => {
+        hover2DX = null;
+        tooltip.classList.add('hidden');
+        draw2DCanvas();
+      });
+    }
+
+    // =========================================================================
+    // 6. REALISTIC 3D PBR RENDERER WITH 3D INDOAMÉRICA EMBLEM MONUMENT
+    // =========================================================================
+    let scene3D, camera3D, renderer3D, controls3D, structureGroup3D, vectorsGroup3D;
+
+    function init3DScene() {
+      const container = document.getElementById('threeContainer');
+      const w = container.clientWidth || 600;
+      const h = container.clientHeight || 360;
+
+      scene3D = new THREE.Scene();
+      scene3D.background = new THREE.Color(APP_STATE.bg3DColor);
+
+      camera3D = new THREE.PerspectiveCamera(42, w / h, 0.1, 1000);
+      camera3D.position.set(0, 4.2, 24.5);
+
+      renderer3D = new THREE.WebGLRenderer({ antialias: true });
+      renderer3D.setSize(w, h);
+      renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer3D.shadowMap.enabled = true;
+      renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer3D.toneMappingExposure = 1.25;
+      container.appendChild(renderer3D.domElement);
+
+      controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
+      controls3D.enableDamping = true;
+      controls3D.dampingFactor = 0.07;
+
+      // Industrial Metallic + Institutional Lighting
+      const hemiLight = new THREE.HemisphereLight(0xf3e8ff, 0x1e1b4b, 1.15);
+      scene3D.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+      keyLight.position.set(14, 22, 18);
+      keyLight.castShadow = true;
+      scene3D.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffedd5, 0.75);
+      rimLight.position.set(-16, 10, -14);
+      scene3D.add(rimLight);
+
+      const fillLight = new THREE.PointLight(0xd8b4fe, 0.7, 80);
+      fillLight.position.set(0, -6, 16);
+      scene3D.add(fillLight);
+
+      // Floor Grid
+      const gridHelper = new THREE.GridHelper(36, 36, 0x4c1d95, 0x2e1065);
+      gridHelper.position.y = -7;
+      scene3D.add(gridHelper);
+
+      // Build 3D Extruded Universidad Tecnológica Indoamérica Monument Emblem
+      buildIndoamerica3DLogo(scene3D);
+
+      structureGroup3D = new THREE.Group();
+      vectorsGroup3D = new THREE.Group();
+      scene3D.add(structureGroup3D);
+      scene3D.add(vectorsGroup3D);
+    }
+
+    // Extrudes the exact official Indoamérica Shield Geometry in 3D
+    function buildIndoamerica3DLogo(parentScene) {
+      const logoGroup = new THREE.Group();
+
+      // White Backing Shield Plaque
+      const backingShape = new THREE.Shape();
+      backingShape.moveTo(-2.4, 2.8);
+      backingShape.lineTo(2.4, 2.8);
+      backingShape.lineTo(2.4, -0.2);
+      backingShape.absarc(0, -0.2, 2.4, 0, -Math.PI, true);
+      backingShape.lineTo(-2.4, 2.8);
+
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.25, roughness: 0.35 });
+      const purpleMat = new THREE.MeshStandardMaterial({ color: 0x3A1563, metalness: 0.45, roughness: 0.28 });
+      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xF37021, metalness: 0.40, roughness: 0.25 });
+
+      const backingMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(backingShape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 }),
+        whiteMat
+      );
+      backingMesh.position.z = -0.08;
+      logoGroup.add(backingMesh);
+
+      // 1. Left Purple Shield Piece
+      const leftShape = new THREE.Shape();
+      leftShape.moveTo(-1.7, 2.4);
+      leftShape.lineTo(0.3, 2.4);
+      leftShape.quadraticCurveTo(-0.2, 1.9, -0.2, 1.1);
+      leftShape.lineTo(-0.2, -2.35);
+      leftShape.quadraticCurveTo(-2.15, -2.1, -2.15, -0.1);
+      leftShape.lineTo(-2.15, 1.85);
+      leftShape.quadraticCurveTo(-2.15, 2.4, -1.7, 2.4);
+
+      const leftMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(leftShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 }),
+        purpleMat
+      );
+      leftMesh.position.z = 0.06;
+      logoGroup.add(leftMesh);
+
+      // 2. Top-Right Orange Piece
+      const orangeShape = new THREE.Shape();
+      orangeShape.moveTo(0.75, 2.4);
+      orangeShape.lineTo(2.15, 2.4);
+      orangeShape.lineTo(2.15, 1.25);
+      orangeShape.lineTo(0.85, 1.25);
+      orangeShape.quadraticCurveTo(0.35, 1.25, 0.15, 0.85);
+      orangeShape.lineTo(0.15, 1.6);
+      orangeShape.quadraticCurveTo(0.15, 2.4, 0.75, 2.4);
+
+      const orangeMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(orangeShape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 }),
+        orangeMat
+      );
+      orangeMesh.position.z = 0.07;
+      logoGroup.add(orangeMesh);
+
+      // 3. Bottom-Right Purple Wing
+      const rightPurpleShape = new THREE.Shape();
+      rightPurpleShape.moveTo(0.95, 0.9);
+      rightPurpleShape.lineTo(2.15, 0.9);
+      rightPurpleShape.lineTo(2.15, -0.1);
+      rightPurpleShape.quadraticCurveTo(2.15, -2.1, 0.15, -2.35);
+      rightPurpleShape.lineTo(0.15, 0.05);
+      rightPurpleShape.quadraticCurveTo(0.15, 0.9, 0.95, 0.9);
+
+      const rightPurpleMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(rightPurpleShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 }),
+        purpleMat
+      );
+      rightPurpleMesh.position.z = 0.06;
+      logoGroup.add(rightPurpleMesh);
+
+      // Pedestal Base under the 3D Logo
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.6, 2.0, 0.5, 24),
+        new THREE.MeshStandardMaterial({ color: 0x260C44, metalness: 0.6, roughness: 0.3 })
+      );
+      pedestal.position.set(0, -2.65, 0);
+      logoGroup.add(pedestal);
+
+      // Position monument cleanly at the back-center of the structural stage
+      logoGroup.scale.set(0.68, 0.68, 0.68);
+      logoGroup.position.set(0, -4.9, -4.5);
+      parentScene.add(logoGroup);
+    }
+
+    function update3DBackground(hex) {
+      APP_STATE.bg3DColor = hex;
+      if (scene3D) scene3D.background = new THREE.Color(hex);
+    }
+
+    function toggle3DVectors() {
+      APP_STATE.show3DVectors = !APP_STATE.show3DVectors;
+      if (vectorsGroup3D) vectorsGroup3D.visible = APP_STATE.show3DVectors;
+      document.getElementById('btnToggle3DVectors').textContent = `Vectores: ${APP_STATE.show3DVectors ? 'ON' : 'OFF'}`;
+    }
+
+    function reset3DCamera() {
+      if (!camera3D || !controls3D) return;
+      camera3D.position.set(0, 4.2, 24.5);
+      controls3D.target.set(0, 0, 0);
+      controls3D.update();
+    }
+
+    function resize3DRenderer() {
+      const container = document.getElementById('threeContainer');
+      if (!container || !renderer3D || !camera3D) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera3D.aspect = w / h;
+        camera3D.updateProjectionMatrix();
+        renderer3D.setSize(w, h);
+      }
+    }
+
+    function rebuild3DScene() {
+      if (!structureGroup3D || !APP_STATE.solution) return;
+
+      while (structureGroup3D.children.length > 0) {
+        structureGroup3D.remove(structureGroup3D.children[0]);
+      }
+      while (vectorsGroup3D.children.length > 0) {
+        vectorsGroup3D.remove(vectorsGroup3D.children[0]);
+      }
+
+      const s = APP_STATE.solution;
+      const worldSpan = 16.0;
+      const scaleX = worldSpan / s.L;
+
+      // Compute full vertical bounding range of cable so extreme sags/rises always fit inside 3D viewport
+      let minYG = Math.min(s.yA, s.yB, s.yMinPoint);
+      let maxYG = Math.max(s.yA, s.yB);
+      if (s.model === 'concentrated') {
+        s.nodes.forEach(n => {
+          if (n.y < minYG) minYG = n.y;
+          if (n.y > maxYG) maxYG = n.y;
+        });
+      }
+      const spanYG = Math.max(0.5, maxYG - minYG);
+      // Limit vertical world height to at most 8.5 units while preserving true aspect ratio for normal geometries
+      const maxWorldH = 8.5;
+      const scaleY = (spanYG * scaleX > maxWorldH) ? (maxWorldH / spanYG) : scaleX;
+      const yMid = 0.5 * (maxYG + minYG);
+
+      const toWorld = (xG, yG) => new THREE.Vector3((xG - s.L * 0.5) * scaleX, (yG - yMid) * scaleY + 1.4, 0);
+
+      const steelCableMat = new THREE.MeshStandardMaterial({
+        color: 0xa1a1aa,
+        metalness: 0.85,
+        roughness: 0.30
+      });
+      const darkSteelStrandMat = new THREE.MeshStandardMaterial({
+        color: 0x71717a,
+        metalness: 0.88,
+        roughness: 0.28
+      });
+      const hardwareMat = new THREE.MeshStandardMaterial({
+        color: 0xe4e4e7,
+        metalness: 0.90,
+        roughness: 0.22
+      });
+      const concretePillarMat = new THREE.MeshStandardMaterial({
+        color: 0x3b235a,
+        metalness: 0.20,
+        roughness: 0.78
+      });
+      const orangeAccentMat = new THREE.MeshStandardMaterial({
+        color: 0xF37021,
+        metalness: 0.65,
+        roughness: 0.28
+      });
+
+      const centerPts = [];
+      if (s.model === 'concentrated') {
+        s.segments.forEach((seg, idx) => {
+          const steps = 18;
+          for (let k = (idx === 0 ? 0 : 1); k <= steps; k++) {
+            const t = k / steps;
+            centerPts.push(toWorld(seg.x1 + seg.dx * t, seg.y1 + seg.dy * t));
+          }
+        });
+      } else {
+        s.curvePoints.forEach(pt => centerPts.push(toWorld(pt.x, pt.y)));
+      }
+
+      // Helical Wire Rope
+      const cableCurve = new THREE.CatmullRomCurve3(centerPts, false, 'catmullrom', 0.05);
+      const coreGeom = new THREE.TubeGeometry(cableCurve, 140, 0.085, 10, false);
+      structureGroup3D.add(new THREE.Mesh(coreGeom, darkSteelStrandMat));
+
+      const numStrands = 4;
+      const helixTurns = 28;
+      const strandOrbitR = 0.075;
+      const strandTubeR = 0.052;
+      const sampleCount = 160;
+
+      for (let st = 0; st < numStrands; st++) {
+        const phase = (st * 2 * Math.PI) / numStrands;
+        const strandPts = [];
+        for (let i = 0; i <= sampleCount; i++) {
+          const uParam = i / sampleCount;
+          const pos = cableCurve.getPointAt(uParam);
+          const tan = cableCurve.getTangentAt(uParam).normalize();
+          const upRef = Math.abs(tan.y) < 0.95 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+          const norm = new THREE.Vector3().crossVectors(tan, upRef).normalize();
+          const binorm = new THREE.Vector3().crossVectors(tan, norm).normalize();
+
+          const angle = helixTurns * 2 * Math.PI * uParam + phase;
+          const offset = norm.multiplyScalar(Math.cos(angle) * strandOrbitR)
+            .add(binorm.multiplyScalar(Math.sin(angle) * strandOrbitR));
+          strandPts.push(pos.clone().add(offset));
+        }
+        const strandCurve = new THREE.CatmullRomCurve3(strandPts);
+        const strandGeom = new THREE.TubeGeometry(strandCurve, 150, strandTubeR, 8, false);
+        structureGroup3D.add(new THREE.Mesh(strandGeom, st % 2 === 0 ? steelCableMat : darkSteelStrandMat));
+      }
+
+      // Anchor Pillars & Eyebolts
+      const posA = centerPts[0];
+      const posB = centerPts[centerPts.length - 1];
+      const tanA = cableCurve.getTangentAt(0).normalize();
+      const tanB = cableCurve.getTangentAt(1).negate().normalize();
+
+      buildAnchorAssembly(structureGroup3D, posA, tanA, -1, concretePillarMat, hardwareMat, orangeAccentMat);
+      buildAnchorAssembly(structureGroup3D, posB, tanB, +1, concretePillarMat, hardwareMat, orangeAccentMat);
+      // Load Assemblies in 3D (Cartesian: P < 0 downward ↓ with hanging block, P > 0 upward ↑ with sky-blue vector)
+      if (s.model === 'concentrated') {
+        s.nodes.forEach((n) => {
+          if (Math.abs(n.P) <= 1e-9) return;
+          const pWorld = toWorld(n.x, n.y);
+
+          const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.36, 16), hardwareMat);
+          clamp.rotation.z = Math.PI / 2;
+          clamp.position.copy(pWorld);
+          structureGroup3D.add(clamp);
+
+          if (n.P < 0) {
+            // Downward hanging block & downward orange force arrow
+            const mag = Math.abs(n.P);
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 10, 20), hardwareMat);
+            ring.position.set(pWorld.x, pWorld.y - 0.22, 0);
+            structureGroup3D.add(ring);
+
+            const dropLen = 1.4;
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, dropLen, 10), steelCableMat);
+            rod.position.set(pWorld.x, pWorld.y - 0.22 - dropLen * 0.5, 0);
+            structureGroup3D.add(rod);
+
+            const boxSize = Math.min(1.05, Math.max(0.55, 0.45 + mag * 0.06));
+            const block = new THREE.Mesh(new THREE.BoxGeometry(boxSize, boxSize * 0.85, boxSize), orangeAccentMat);
+            block.position.set(pWorld.x, pWorld.y - 0.22 - dropLen - boxSize * 0.42, 0);
+            structureGroup3D.add(block);
+
+            const arrowHelper = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(pWorld.x, pWorld.y - 2.35, 0), 1.35, 0xF37021, 0.35, 0.22);
+            vectorsGroup3D.add(arrowHelper);
+          } else {
+            // Upward lifting vector in 3D
+            const arrowHelper = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(pWorld.x, pWorld.y + 0.28, 0), 1.65, 0x38bdf8, 0.36, 0.22);
+            vectorsGroup3D.add(arrowHelper);
+          }
+        });
+      } else if (s.model === 'parabola') {
+        const deckY = Math.min(posA.y, posB.y) - s.sagH * scaleY - 1.25;
+        const deckGeom = new THREE.BoxGeometry(worldSpan + 1.2, 0.24, 1.4);
+        const deckMesh = new THREE.Mesh(deckGeom, concretePillarMat);
+        deckMesh.position.set(0, deckY, 0);
+        structureGroup3D.add(deckMesh);
+
+        const trimMesh = new THREE.Mesh(new THREE.BoxGeometry(worldSpan + 1.2, 0.06, 1.46), orangeAccentMat);
+        trimMesh.position.set(0, deckY + 0.1, 0);
+        structureGroup3D.add(trimMesh);
+
+        const hangerCount = 15;
+        for (let i = 1; i < hangerCount; i++) {
+          const idx = Math.round((i / hangerCount) * (centerPts.length - 1));
+          const pt = centerPts[idx];
+          const hLen = pt.y - deckY;
+          if (hLen > 0.1) {
+            const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, hLen, 8), hardwareMat);
+            hanger.position.set(pt.x, deckY + hLen * 0.5, 0);
+            structureGroup3D.add(hanger);
+
+            const clamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), orangeAccentMat);
+            clamp.position.copy(pt);
+            structureGroup3D.add(clamp);
+          }
+        }
+      }
+
+      // 3D Reaction Tension Arrows at A and B
+      const arrowA = new THREE.ArrowHelper(tanA.clone().negate(), posA, 2.2, 0xF37021, 0.45, 0.28);
+      const arrowB = new THREE.ArrowHelper(tanB.clone().negate(), posB, 2.2, 0xF37021, 0.45, 0.28);
+      vectorsGroup3D.add(arrowA);
+      vectorsGroup3D.add(arrowB);
+      vectorsGroup3D.visible = APP_STATE.show3DVectors;
+    }
+
+    function buildAnchorAssembly(group, anchorPos, cableDir, sideSign, pillarMat, hardwareMat, accentMat) {
+      const colOffsetX = sideSign * 0.85;
+      const colHeight = 9.2;
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, colHeight, 1.4), pillarMat);
+      pillar.position.set(anchorPos.x + colOffsetX, anchorPos.y - colHeight * 0.5 + 0.9, 0);
+      group.add(pillar);
+
+      const plateX = anchorPos.x + sideSign * 0.28;
+      const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.95, 0.95), hardwareMat);
+      basePlate.position.set(plateX, anchorPos.y, 0);
+      group.add(basePlate);
+
+      [[-0.32, -0.32], [-0.32, 0.32], [0.32, -0.32], [0.32, 0.32]].forEach(([dy, dz]) => {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 6), accentMat);
+        bolt.rotation.z = Math.PI / 2;
+        bolt.position.set(plateX - sideSign * 0.05, anchorPos.y + dy, dz);
+        group.add(bolt);
+      });
+
+      const eyeCenter = new THREE.Vector3(anchorPos.x + sideSign * 0.14, anchorPos.y, 0);
+      const eyeTorus = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.05, 12, 24), hardwareMat);
+      eyeTorus.position.copy(eyeCenter);
+      group.add(eyeTorus);
+
+      const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.42, 16), accentMat);
+      ferrule.position.copy(anchorPos).addScaledVector(cableDir, 0.18);
+      ferrule.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), cableDir);
+      group.add(ferrule);
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (controls3D && renderer3D && scene3D && camera3D) {
+        controls3D.update();
+        renderer3D.render(scene3D, camera3D);
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      populateObjectivesDropdown();
+      renderDynamicInputs();
+      init3DScene();
+      setup2DCanvasEvents();
+      solveCableSystem();
+      resize2DCanvas();
+      resize3DRenderer();
+      animate3D();
+
+      window.addEventListener('resize', () => {
+        resize2DCanvas();
+        resize3DRenderer();
+      });
+    };
+  </script>
+</body>
+</html>
